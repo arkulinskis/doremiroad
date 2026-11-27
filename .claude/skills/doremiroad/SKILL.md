@@ -96,6 +96,9 @@ theme/assets/    dr-core.js (DR.Sound synth, DR.Input = MIDI + computer keys + t
   `stepItems`, DR.Admin checks/fields in dr-ui.js and the Admin page, Art step icons/names.
 - **New chord quality:** CHORD_TYPES in both Music.py and dr-music.js (+ parity inputs).
 - **New page:** template-forms recipe; add its address to tools/ui/smoke.js.
+- **Gate a new paid feature ($34 lifetime):** client handler `if not lifetime.gate("Feature"): return` (from client_code
+  `lifetime`); server `if not Lifetime.unlocked(): raise GameError(Lifetime.LOCKED_MESSAGE)` (see `Game._check_world`);
+  add it to PAID in lifetime_config.py and the README. The Lifetime* files are shared copies from template-forms: don't edit.
 
 ## Gotchas
 

@@ -159,6 +159,12 @@ def unlocked(key):
     return key in S["status"]["unlocked"]
 
 
+def in_first_world(key):
+    """The first territory is free; the others need $34 lifetime access (server: Game._check_world)."""
+    j = S["journey"] or []
+    return bool(j) and any(l["key"] == key for l in j[0]["levels"])
+
+
 def all_levels():
     return [{"t": t, "l": l, "i": i} for t in S["journey"] for i, l in enumerate(t["levels"])]
 

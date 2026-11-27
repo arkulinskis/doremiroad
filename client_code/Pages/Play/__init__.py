@@ -3,7 +3,7 @@ import anvil.js
 from anvil.js import window
 
 from ._anvil_designer import PlayTemplate
-from ... import dr, game, homework, router
+from ... import dr, game, homework, lifetime, router
 
 SPEEDS = {"75": 0.75, "50": 0.5}
 NEXT_MODE = {"learn": "practice", "practice": "perform"}
@@ -33,6 +33,7 @@ class Play(PlayTemplate):
         self._level = _loose(None)
         self._pause_open = False
         self._t0 = 0.0
+        self._locked = False
         self._logged = True
         self._keys = anvil.js.report_exceptions(self._on_key)
         self._vis = anvil.js.report_exceptions(self._on_visibility)
@@ -45,6 +46,9 @@ class Play(PlayTemplate):
             self._x = game.find_level(self._arg)
             if self._x and (game.unlocked(self._arg) or game.rec(self._arg)["stars"]):
                 self._level = self._x["l"]
+            if self._level is not None and not game.in_first_world(self._arg) and not lifetime.unlocked():
+                self._level = _loose(None)   # $34 lifetime access (only while the gate is on)
+                self._locked = True
         if self._level is not None and not self._has_rush():
             self._speed = 1.0
         self.missing_box.visible = self._level is None
@@ -101,6 +105,9 @@ class Play(PlayTemplate):
         window.document.addEventListener("visibilitychange", self._vis)
         if self._level is not None:
             self._start()
+        elif self._locked:
+            lifetime.offer("All worlds")
+            router.go("map")
 
     def leave(self):
         window.document.removeEventListener("keydown", self._keys)

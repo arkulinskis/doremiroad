@@ -117,6 +117,11 @@ class Admin(AdminTemplate):
         router.replace("admin", "" if tab == "levels" else tab)
         self._draw()
 
+    @handle("lifetime_button", "click")
+    def lifetime_button_click(self, **event_args):
+        from ...Dialogs.LifetimeSales import LifetimeSales
+        alert(LifetimeSales(), buttons=[], role="app-dialog", large=True)
+
     @handle("signout_button", "click")
     def signout_button_click(self, **event_args):
         if not self._leave_ok():

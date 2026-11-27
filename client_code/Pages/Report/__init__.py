@@ -2,7 +2,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import ReportTemplate
-from ... import dr, game, homework, router, state
+from ... import dr, game, homework, lifetime, router, state
 
 
 def _loose(x):
@@ -24,6 +24,7 @@ class Report(ReportTemplate):
         ok = game.ensure()
         if self._mine:
             self._data = homework.my_report(dr.today()) if ok else None
+            lifetime.status()   # cache it now, so "Send" stays inside the click (the share sheet needs that)
         else:
             self._data = homework.parse_report(args[0] if args else "")
         broken = self._data is None
@@ -102,6 +103,8 @@ class Report(ReportTemplate):
 
     @handle("send_button", "click")
     def send_button_click(self, **event_args):
+        if not lifetime.gate("Progress reports for parents and teachers"):
+            return
         url = self._link()
         total = sum(self._data["m"])
         text = "My Doremi Road practice this week: %d minutes." % total
@@ -121,6 +124,8 @@ class Report(ReportTemplate):
 
     @handle("print_button", "click")
     def print_button_click(self, **event_args):
+        if self._mine and not lifetime.gate("Progress reports for parents and teachers"):
+            return
         window.print()
 
     @handle("", "show")

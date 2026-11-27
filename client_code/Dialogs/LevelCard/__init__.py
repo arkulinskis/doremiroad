@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import LevelCardTemplate
-from ... import dr, game, state
+from ... import dr, game, lifetime, state
 
 
 class LevelCard(LevelCardTemplate):
@@ -81,4 +81,8 @@ class LevelCard(LevelCardTemplate):
     @handle("play_button", "click")
     def play_button_click(self, **event_args):
         dr.sfx("click")
+        if not game.in_first_world(self._key) and not lifetime.unlocked():   # only while the $34 gate is on
+            self.raise_event("x-close-alert", value=None)
+            lifetime.offer("All worlds")
+            return
         self.raise_event("x-close-alert", value="play" if self._speed == 100 else "play:%d" % self._speed)

@@ -16,6 +16,7 @@ from . import Catalog as C
 from . import Levels as L
 from . import Songs as SG
 from . import AdminAccess
+from . import Lifetime
 
 # Accounts with these emails become admins the first time they sign in (users.is_admin can also be ticked by hand).
 ADMIN_EMAILS = AdminAccess.ADMIN_EMAILS  # from the App Secret `admin_emails`
@@ -591,6 +592,14 @@ def _level_row(level_key, jr):
     raise GameError("That level doesn't exist any more.")
 
 
+def _check_world(level_key, jr):
+    """$34 lifetime access: the first territory is free, the others need it (all open while the gate is off)."""
+    if jr and any(l["key"] == level_key for l in jr[0]["levels"]):
+        return
+    if not Lifetime.unlocked():
+        raise GameError(Lifetime.LOCKED_MESSAGE)
+
+
 @anvil.server.callable
 def get_state(today=None):
     ensure_seeded()
@@ -625,6 +634,7 @@ def finish_level(level_key, result, today=None):
 
     def fn(p, jr, t):
         lv = _level_row(level_key, jr)
+        _check_world(level_key, jr)
         p, report = apply_finish(p, lv, jr, result, t)
         row = lv["_row"]
         row["clears"] = (row["clears"] or 0) + 1
@@ -751,6 +761,7 @@ def guest_state(progress, today=None):
 def guest_finish_level(progress, level_key, result, today=None):
     def fn(p, jr, t):
         lv = _level_row(level_key, jr)
+        _check_world(level_key, jr)
         p, report = apply_finish(p, lv, jr, result, t)
         report["leaderboard"] = None if report["slow"] else _board(lv["_row"], None)
         return p, report

@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import ProfileTemplate
-from ... import auth, dr, game, router, state
+from ... import auth, dr, game, lifetime, router, state
 
 
 class Profile(ProfileTemplate):
@@ -26,6 +26,7 @@ class Profile(ProfileTemplate):
         state.set_control_attr(self.name_box, "maxlength", "24")
         state.set_control_attr(self.name_box, "autocomplete", "nickname")
         self.admin_button.visible = bool(me.get("is_admin"))
+        self.lifetime_button.visible = lifetime.gate_on()   # only once the Stripe key is set
         self.signup_button.visible = guest
         self.signin_button.visible = guest
         self.signout_button.visible = not guest
@@ -42,6 +43,11 @@ class Profile(ProfileTemplate):
     @handle("name_box", "pressed_enter")
     def name_box_pressed_enter(self, **event_args):
         self.rename_button_click()
+
+    @handle("lifetime_button", "click")
+    def lifetime_button_click(self, **event_args):
+        self._close()
+        lifetime.offer()
 
     @handle("admin_button", "click")
     def admin_button_click(self, **event_args):

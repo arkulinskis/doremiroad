@@ -66,6 +66,20 @@ Sign in with an admin account. **Levels**: every territory's levels, reorder (â–
 
 **Admins.** your admin email (App Secret `admin_emails`) becomes an admin the first time it signs in (`ADMIN_EMAILS` in `server_code/Game.py`). Tick `is_admin` in the users table, or use the Players tab, to add more.
 
+## Lifetime access ($34)
+
+One payment unlocks the paid features for good. **Off until the App Secret `stripe_secret_key` is set**: until then
+everything is free and no prices show. Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`.
+
+- **Free:** the first territory (all its levels), MIDI / computer keys / touch piano, Song Shelf, Practice Room, daily
+  practice, collectables.
+- **Paid:** every other territory (Level card Play and `#play/<key>`; the server refuses the result in
+  `Game.finish_level` / `guest_finish_level` via `_check_world`), and sending or printing the weekly report
+  (`#report`). Guests can play only the first territory while the gate is on (buying needs an account).
+- Buy: Profile dialog -> Lifetime access (shown once the key is set). Admin (level editor bar) -> Lifetime sales ($34).
+- Not gated: the level editor stays admin-only (there is no player editor yet). Code: `server_code/Lifetime.py`,
+  `server_code/lifetime_config.py`, `client_code/lifetime.py`, `client_code/Dialogs/LifetimeOffer`, `LifetimeSales`.
+
 ## Project layout (native Anvil Forms since 2026-11-08, branch `forms`)
 
 ```
