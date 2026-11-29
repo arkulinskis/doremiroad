@@ -287,7 +287,7 @@
   Sound.ambient = function (on) {
     Sound.wantAmbient = on ? true : null;
     if (Sound.useFiles) {
-      if (on && DR.settings.ambient) ArkMusic.play(['toulouse', 'bright-road'], { volume: 0.32 * (DR.settings.volume == null ? 1 : DR.settings.volume), fade: 2 });
+      if (on && DR.settings.ambient) ArkMusic.play(['toulouse', 'bright-road', 'a-moment', 'coming-home'], { shuffle: true, volume: 0.32 * (DR.settings.volume == null ? 1 : DR.settings.volume), fade: 2 });
       else ArkMusic.stop(1.2);
       return;
     }
