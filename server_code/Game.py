@@ -705,6 +705,8 @@ def _board(level_row, u=None, n=10):
     you = None
     for i, r in enumerate(rows):
         usr = r["user"]
+        if i >= n and usr != u:
+            continue  # only the top n and your own row are shown: don't fetch every player's name
         name = (usr["display_name"] or "Player") if usr is not None else "Player"
         entry = {"rank": i + 1, "name": name, "score": int(r["score"] or 0), "accuracy": r["accuracy"] or 0,
                  "stars": int(r["stars"] or 0), "you": usr == u}

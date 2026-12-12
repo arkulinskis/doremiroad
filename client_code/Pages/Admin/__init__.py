@@ -240,9 +240,9 @@ class Admin(AdminTemplate):
         c["published"] = bool(self.published_box.checked)
         d["trial"] = bool(self.trial_box.checked)
         d["intro"] = self.intro_box.text or ""
-        d["pass"] = _int(self.pass_box.text, 0)
-        d["two"] = _int(self.two_box.text, 0)
-        d["three"] = _int(self.three_box.text, 0)
+        d["pass"] = _int(self.pass_box.text, None)
+        d["two"] = _int(self.two_box.text, None)
+        d["three"] = _int(self.three_box.text, None)
         cards = {}
         for which, drop in (("clear", self.card_clear_drop), ("three", self.card_three_drop)):
             if drop.selected_value:

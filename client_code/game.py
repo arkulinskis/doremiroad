@@ -146,8 +146,9 @@ def rename(name):
 def leaderboard(key):
     try:
         return anvil.server.call_s("leaderboard", key)
-    except Exception:
-        return None
+    except Exception as e:
+        print("leaderboard failed: %r" % (e,))
+        return {"error": "Could not load the scores right now."}
 
 
 # ---------------------------------------------------------------- lookups

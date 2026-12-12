@@ -66,6 +66,9 @@ class LevelCard(LevelCardTemplate):
     def form_show(self, **event_args):
         b = game.leaderboard(self._key)
         guest = game.S["guest"]
+        if b and b.get("error"):
+            self.board_note.text = b["error"]
+            return
         if not b or not b.get("top"):
             self.board_note.text = "No scores yet. Create an account to post yours." if guest else "No scores yet. Be the first."
             return
