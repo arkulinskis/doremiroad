@@ -7,6 +7,8 @@ from ... import auth, dr, game, homework, router, state
 
 # The app's video on the Addanapp YouTube channel (APP_MAKER/youtube/manifest.json), shown in the Watch section.
 YT_VIDEO = "RXNcbqR-jRs"
+# The step-by-step how-to video (APP_MAKER/youtube/watch_both.py), the second frame in the Watch section.
+YT_HOWTO = "a77-_GG8hXY"
 
 
 class Landing(LandingTemplate):
@@ -18,6 +20,7 @@ class Landing(LandingTemplate):
         self._off = None
         self._jump = args[0] if args and args[0] in ("how", "watch") else None
         self.dom_nodes["yt_cover"].addEventListener("click", anvil.js.report_exceptions(self._play))
+        self.dom_nodes["yt_cover_howto"].addEventListener("click", anvil.js.report_exceptions(self._play_howto))
         self._draw()
 
     def _draw(self):
@@ -116,4 +119,15 @@ class Landing(LandingTemplate):
         self.dom_nodes["yt_frame"].innerHTML = (
             '<iframe src="https://www.youtube-nocookie.com/embed/' + YT_VIDEO + '?autoplay=1&rel=0&playsinline=1" '
             'title="Doremi Road video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen '
+            'referrerpolicy="strict-origin-when-cross-origin"></iframe>')
+
+
+    def _play_howto(self, event):
+        """Swap the how-to video's cover for YouTube's player (privacy-enhanced); nothing loads from YouTube before this
+        click. The map music pauses while it plays."""
+        if window.get("ArkMusic"):
+            window.ArkMusic.pause()
+        self.dom_nodes["yt_frame_howto"].innerHTML = (
+            '<iframe src="https://www.youtube-nocookie.com/embed/' + YT_HOWTO + '?autoplay=1&rel=0&playsinline=1" '
+            'title="Doremi Road how-to video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen '
             'referrerpolicy="strict-origin-when-cross-origin"></iframe>')
