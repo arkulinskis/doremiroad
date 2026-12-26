@@ -101,8 +101,10 @@
   }
   try {
     // ---- signed out: the title screen, the whole road as a guest
-    await open('#landing', /Begin the journey/, () => (!$('.g-title canvas') ? 'no title scene' : !/Watch Doremi Road/.test($('.ui-main').innerText) ? 'no Watch section' : ''));
+    await open('#landing', /Begin the journey/, () => (!$('.g-title canvas') ? 'no title scene' : !$('#watch .ytp-yt') ? 'no Watch section' : ''));
     await road('guest');
+    for (const [h, t] of [['#songs', /Song Shelf/], ['#studio', /student/], ['#join', /teacher's studio/], ['#recital', /[Rr]ecital/], ['#piece/new', /Bring your piece/], ['#diary', /Practice diary/],
+      ['#mic', /real piano/], ['#feel', /Play by feel/], ['#bench', /Two players/], ['#posture', /Posture/], ['#teacher', /homework/], ['#report', /practice week/]]) await open(h, t);
     await open('#auth', /Sign in/);
     await open('#auth/signup', /Create account/);
 

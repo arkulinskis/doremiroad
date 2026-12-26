@@ -2,7 +2,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import StudioTemplate
-from ... import dr, game, homework, router, state, studio
+from ... import dr, game, homework, lifetime, router, state, studio
 
 
 def _example():
@@ -69,11 +69,17 @@ class Studio(StudioTemplate):
             self.lede_label.text = ("%d student%s, %s minutes in the last seven days%s." % (n, "" if n == 1 else "s", dr.fmt(total),
                                     "" if not need else ". %d didn't play" % need)) if rows else "Your students join with the code on this page."
             self.room_label.text = "%d of %d places used" % (n, top)
+            self.more_button.visible = lifetime.gate_on() and not lifetime.unlocked()
+            self.more_button.text = "Room for 40 students: %s once" % ("$%d" % int(lifetime.status().get("price") or 49))
             self.pieces_panel.items = [{"icon": "🎼", "title": p["title"], "sub": "%s · %s" % ("two hands" if p["hands"] == 2 else "right hand", "students can play it" if p["shared"] else "only you"),
                                         "go": "Open", "href": router.href("piece", p["key"]), "act": "Delete", "key": p["key"]} for p in h["pieces"]]
         else:
             self.lede_label.text = "How long they played, which bars go wrong, and what to give next, with the reason for it."
             self.room_label.text = ""
+
+    @handle("more_button", "click")
+    def more_button_click(self, **event_args):
+        lifetime.offer("A bigger studio")
 
     # ---------------------------------------------------------------- studio settings
     @handle("open_button", "click")

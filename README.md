@@ -56,6 +56,17 @@ Accuracy across the level decides the result: 60% clears, 80% two stars, 95% thr
 - **My practice week** (`#report`): minutes per day for the last 7 days (CSS bars), runs, levels and songs cleared, streak, stars, territory and the homework ticks. **Send to my teacher** shares it as a link (`#r/<code>`, read-only for the teacher); **Print** gives one page with a line for a parent's initials.
 - Nothing about students is stored on the server: homework and reports travel inside their links (base64url JSON). The player's progress keeps a practice log (`progress.log`: seconds, runs and what was cleared per day, newest 60 days) that finished runs, failed or quit runs and Practice Room sessions over 30 s add to.
 
+## Studio, hands, loops and recitals
+
+- **Studio** (`#studio`, students `#join/<code>` and `#mystudio`): one screen per teacher with minutes, hard bars and one suggested next task with its reason. Students join with a nickname, see beforehand what the teacher will see, and leaving deletes what they sent. Rules in `server_code/Studio.py`; every read is checked on the server.
+- **Hard bars** (`#loop/<song>/<bar>`): the server keeps the last five tries per bar (`progress.hard`). A bar missed twice can be looped: slow first, faster only after clean repeats, and the loop ends by itself.
+- **Hands**: every song has a left hand (`server_code/Hands.py`, checked against harmony and hand span by `tools/testing/test_songs.py`): right, left or both. **Two players** share one keyboard at `#bench/<song>`.
+- **Your own piece** (`#piece/new`): MIDI, MusicXML, .mxl or note by note. The file is parsed in the browser (`theme/assets/dr-piece.js`); the server stores and re-checks the notes only.
+- **Real piano** (`#mic`, `dr-ear.js`): single notes through the microphone, nothing recorded. **Diary** (`#diary`), **recitals** (`#recital`, players' link and audience link, closes by itself), **Play by feel** (`#feel`), **Posture moments** (`#posture`).
+- **3D** (`dr-road.js` on `nd-stage.js`): the title keyboard and the map. No 3D runs while playing a level.
+- **Studio lifetime** ($49 once, `server_code/lifetime_config.py`): only bigger studios. Without a Stripe key everything is open.
+- Browser scripts: `tools/ui/seed.js` (a teacher, students, a piece, a recital), then `tools/ui/tour.js` (clicks through all of it).
+
 Also: per-level leaderboards (signed-in players), a **Practice Room** that names any chord you play and can light up any scale or chord, with a metronome, and settings for sounds, key labels and MIDI.
 
 **Accounts.** Anyone can play as a guest; progress is kept in the browser. Creating an account (email + password, Anvil Users service) saves progress on the server and brings the guest progress along.

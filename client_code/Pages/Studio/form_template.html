@@ -31,6 +31,7 @@
         <div class="drs-cols" aria-hidden="true"><span>Student</span><span>Last 7 days</span><span>Hardest bar</span><span>Suggested next</span><span></span></div>
         <anvil-component type="RepeatingPanel" name="rows_panel" prop:item_template="Doremi_Road.Items.StudentRow" prop:role='["drs-rows"]'></anvil-component>
         <anvil-component type="Label" name="room_label" prop:role='["drl-sub"]'></anvil-component>
+        <anvil-component type="Button" name="more_button" prop:text="Room for 40 students" prop:role='["btn", "btn-sm"]' prop:visible="False"></anvil-component>
       </div>
       <div class="drs-empty" anvil:name="empty_box">
         <h2 class="sec-h">Nobody here yet</h2>

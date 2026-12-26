@@ -56,6 +56,7 @@
     let token = '';
     for (const [nick, prog] of kids) {
       const r = await call('join', code, nick, prog, day(0));
+      if (!r.ok && /full/.test(r.error)) break;   // payments on: a free studio has room for three
       if (!r.ok) throw new Error(nick + ': ' + r.error);
       if (nick === 'Mia') token = r.token;
     }

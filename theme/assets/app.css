@@ -1318,7 +1318,7 @@ section > .drs-btns, .drs-below .ui-btn { margin-top: 10px; }
 .drn-map { display: flex; flex-direction: column; padding: 0; min-width: 0; }
 .drn-stage { flex: 1 1 auto; width: 100%; min-height: min(620px, 70vh); position: relative; background: #101936; }
 .drn-stage .m-mapbox-in { padding: 14px; }
-.drn-stage.nd-on .m-mapbox-in { visibility: hidden; }
+.drn-stage.nd-on .m-mapbox-in { visibility: hidden; } .m-mapbox.drn-map .drn-stage.nd-on { overflow: hidden; }
 .drn-row { width: 100%; display: flex; align-items: center; gap: 6px 14px; padding: 10px 16px; }
 .drn-list { flex: 1; display: flex; flex-wrap: wrap; gap: 2px 4px; min-width: 0; }
 .drn-list button { background: none; border: 0; border-radius: 8px; min-height: 34px; padding: 6px 9px; color: var(--c-muted); font: 500 13.5px/1.2 var(--font-body); cursor: pointer; }
