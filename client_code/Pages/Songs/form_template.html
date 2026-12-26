@@ -4,11 +4,21 @@
       <anvil-component type="Label" name="title_label" prop:role='["page-title"]' prop:text="Song Shelf"></anvil-component>
       <anvil-component type="Label" name="lede_label" prop:role='["lede"]' prop:text="Songs you know, open from the very first minute. Pick one and play."></anvil-component>
       <div anvil:name="shelves_box">
-        <ul class="sg-how" aria-label="Three ways to play every song">
+        <section class="sg-hard" anvil:name="hard_box">
+          <h2 class="sec-h">Bars to fix first</h2>
+          <anvil-component type="RepeatingPanel" name="hard_panel" prop:item_template="Doremi_Road.Items.PickRow" prop:role='["drl-list"]'></anvil-component>
+        </section>
+        <ul class="sg-how" aria-label="Ways to play every song">
           <li><span class="sg-ic" aria-hidden="true">🐢</span><span><b>Learn</b> Phrase by phrase. The glowing key waits for you.</span></li>
           <li><span class="sg-ic" aria-hidden="true">🎯</span><span><b>Practice</b> Falling notes at 70% speed, with their names.</span></li>
           <li><span class="sg-ic" aria-hidden="true">⭐</span><span><b>Perform</b> The real tempo. Three stars for the brave.</span></li>
+          <li><span class="sg-ic" aria-hidden="true">👐</span><span><b>Hands</b> One hand while the app plays the other, then both. Or sit down with a friend.</span></li>
         </ul>
+        <section class="sg-own">
+          <div class="sg-own-txt"><h2 class="sec-h">Your own pieces</h2><p class="muted">A MIDI or MusicXML file, or note by note. The game teaches it like any song here.</p></div>
+          <a class="ui-btn primary" href="#piece/new">Bring your piece</a>
+          <anvil-component type="RepeatingPanel" name="pieces_panel" prop:item_template="Doremi_Road.Items.PickRow" prop:role='["drl-list"]'></anvil-component>
+        </section>
         <div class="g-sec">
           <anvil-component type="Label" name="xmas_title" prop:role='["sec-title"]' prop:text="🎄 Christmas"></anvil-component>
           <anvil-component type="Label" name="xmas_count" prop:role='["sec-count"]'></anvil-component>
@@ -19,7 +29,7 @@
           <anvil-component type="Label" name="fav_count" prop:role='["sec-count"]'></anvil-component>
         </div>
         <anvil-component type="RepeatingPanel" name="fav_panel" prop:item_template="Doremi_Road.Items.SongCard" prop:role='["sg-grid"]'></anvil-component>
-        <p class="sg-foot small muted">Every song here is traditional or long out of copyright, written out for the piano melody only. Piano teacher? <a href="#teacher">Send any of these as homework</a>.</p>
+        <p class="sg-foot small muted">Every song here is traditional or long out of copyright, with a simple left hand written for Doremi Road. Piano teacher? <a href="#teacher">Send any of these as homework</a>.</p>
       </div>
       <div class="sg-empty" anvil:name="failed_box">
         <h2>The shelf didn't load</h2>

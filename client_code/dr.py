@@ -194,9 +194,9 @@ def b64d(code):
         return None
 
 
-def preview(seq, bpm, max_beats=0):
+def preview(seq, bpm, max_beats=0, left=""):
     try:
-        return float(window.DR.Sound.preview(seq, bpm, max_beats) or 0)
+        return float(window.DR.Sound.preview(seq, bpm, max_beats, left or None) or 0)
     except Exception:
         return 0.0
 
@@ -206,6 +206,54 @@ def stop_preview():
         window.DR.Sound.stopPreview()
     except Exception:
         pass
+
+
+def slice_bar(seq, n):
+    """One bar of a melody, for the loop: a short sequence, or "" when it has no notes (dr-music.js sliceBar)."""
+    try:
+        return str(window.DR.Music.sliceBar(seq, n) or "")
+    except Exception:
+        return ""
+
+
+def pack(ev):
+    return py(window.DR.pack(js(ev)))
+
+
+def unpack(a):
+    return py(window.DR.unpack(js(a)))
+
+
+# ---------------------------------------------------------------- the microphone (dr-ear.js)
+def ear_on():
+    return bool(window.DR.Ear.on)
+
+
+def ear_available():
+    return bool(window.DR.Ear.available())
+
+
+def ear_start(headphones, then):
+    """Ask for the microphone (only on a click). then(ok, error) runs when the answer is in."""
+    def done(r, *a):
+        x = py(r) or {}
+        then(bool(x.get("ok")), x.get("error") or "")
+    window.DR.Ear.start(js({"headphones": bool(headphones)})).then(report(done))
+
+
+def ear_stop():
+    if ear_on():
+        window.DR.Ear.stop()
+
+
+def ear_can(data):
+    """The microphone hears one note at a time, so it can't judge a level with chords or two hands."""
+    for st in (data or {}).get("steps") or []:
+        if st.get("t") in ("chords", "progression") or st.get("lh") or "+" in str(st.get("seq") or "") or "{" in str(st.get("seq") or ""):
+            return False
+        if st.get("t") == "notes" and any("+" in str(n) for n in st.get("notes") or []):
+            return False
+    return True
 
 
 def now_ms():

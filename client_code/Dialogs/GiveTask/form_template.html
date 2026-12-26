@@ -1,0 +1,17 @@
+<div class="ui dr drg">
+  <anvil-component type="Label" name="title_label" prop:role='["dlg-title"]'></anvil-component>
+  <div class="ui-seg tc-kinds" role="group" aria-label="Kind of task">
+    <button type="button" anvil:name="k_song" data-v="song" anvil:on-dom:click="self.kind_click">🎵 A song</button>
+    <button type="button" anvil:name="k_piece" data-v="piece" anvil:on-dom:click="self.kind_click">🎼 My pieces</button>
+    <button type="button" anvil:name="k_level" data-v="level" anvil:on-dom:click="self.kind_click">🗺️ A road level</button>
+    <button type="button" anvil:name="k_daily" data-v="daily" anvil:on-dom:click="self.kind_click">📜 Daily Practice</button>
+  </div>
+  <label class="ui-field" anvil:name="item_field"><span>What</span><anvil-component type="DropDown" name="item_drop"></anvil-component></label>
+  <label class="ui-field" anvil:name="mode_field"><span>How</span><anvil-component type="DropDown" name="mode_drop"></anvil-component></label>
+  <label class="ui-field"><span>Due</span><anvil-component type="DropDown" name="due_drop"></anvil-component></label>
+  <label class="ui-field"><span>A line for the student <em>(optional, they see it)</em></span><anvil-component type="TextBox" name="note_box"></anvil-component></label>
+  <div class="rs-btns">
+    <anvil-component type="Button" name="give_button" prop:text="Give it" prop:role='["btn", "btn-primary"]'></anvil-component>
+    <anvil-component type="Button" name="cancel_button" prop:text="Cancel" prop:role='["btn", "btn-ghost"]'></anvil-component>
+  </div>
+</div>

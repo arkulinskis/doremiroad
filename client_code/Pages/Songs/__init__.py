@@ -1,12 +1,12 @@
 from anvil import *
 
 from ._anvil_designer import SongsTemplate
-from ... import dr, game, router, state
+from ... import dr, game, homework, router, state, studio
 
 
 class Songs(SongsTemplate):
     """#songs (Operate): the Song Shelf. Public-domain songs on two shelves (Christmas, Favourites), all open from the
-    start, guests too. Each card (Items/SongCard) links to #play/song/<key>/<learn|practice|perform>."""
+    start, guests too. Above them: bars that keep going wrong (#loop) and own pieces (#piece). Each card (Items/SongCard) links to #play/song/<key>/<learn|practice|perform>."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
@@ -29,10 +29,24 @@ class Songs(SongsTemplate):
             stars += sum(game.song_stars(s["key"]).values())
         done = len(game.songs_performed())
         self.lede_label.text = ("%d songs, open from the very first minute. %s of %d stars collected%s." % (
-            len(songs), dr.fmt(stars), 3 * 3 * len(songs),
+            len(songs), dr.fmt(stars), 3 * len(game.SONG_MODES) * len(songs),
             ", %d performed" % done if done else ""))
+        hard = game.hard_bars(2)[:3]
+        self.hard_box.visible = bool(hard)
+        self.hard_panel.items = [{"icon": "🎯", "title": "%s of %s" % (homework.bar_label(h["b"]).capitalize(), homework.place_label(h["w"])),
+                                  "sub": "Missed in %d of your last %d tries" % (h["miss"], h["of"]), "go": "Loop it",
+                                  "href": router.href("loop", h["w"], h["b"])} for h in hard]
+        self._pieces()
         self.xmas_count.text = self._count(xmas)
         self.fav_count.text = self._count(fav)
+
+    def _pieces(self):
+        rows = [dict(p, sub="From " + studio.joined()) for p in studio.pieces()] if studio.joined() else []
+        if state.me():
+            r = state.call_quiet("my_pieces")
+            rows = [dict(p, sub="Yours") for p in (r or {}).get("pieces") or []] + rows
+        self.pieces_panel.items = [{"icon": "🎼", "title": p["title"], "sub": p["sub"], "go": "Open", "href": router.href("piece", p["key"])} for p in rows]
+        self.pieces_panel.visible = bool(rows)
 
     def _count(self, songs):
         done = len([s for s in songs if game.song_stars(s["key"])["perform"]])

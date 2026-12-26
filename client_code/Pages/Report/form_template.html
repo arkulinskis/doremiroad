@@ -23,6 +23,11 @@
           <h2 class="sec-h">Cleared this week</h2>
           <anvil-component type="RepeatingPanel" name="cleared_panel" prop:item_template="Doremi_Road.Items.RewardLine" prop:role='["rp-cleared"]'></anvil-component>
         </section>
+        <section class="rp-sec rp-rec" anvil:name="rec_box">
+          <h2 class="sec-h">From the practice diary</h2>
+          <anvil-component type="Label" name="rec_label" prop:role='["rp-sub"]'></anvil-component>
+          <anvil-component type="Doremi_Road.Components.Player" name="player"></anvil-component>
+        </section>
         <div class="rp-sign" aria-hidden="true">
           <span>Student: ______________________</span>
           <span>Parent's initials: __________</span>

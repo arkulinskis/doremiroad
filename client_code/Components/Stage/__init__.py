@@ -14,9 +14,10 @@ class Stage(StageTemplate):
         self._stage = None
         super().__init__(**properties)
 
-    def start(self, level, subtitle="", skin="classic", trail="lantern", speed=1.0):
+    def start(self, level, subtitle="", skin="classic", trail="lantern", speed=1.0, loop_bpm=0, duo=False):
         """speed < 1 slows every rush step (its tempo times speed); the number of notes stays the same, so the server's
-        result check still matches the level."""
+        result check still matches the level. loop_bpm: repeat the one bar of this level, slowly first (the bar's own tempo).
+        duo: two players, split at the step's border."""
         self.destroy()
         if speed < 1:
             data = level.get("data") or {}
@@ -26,7 +27,7 @@ class Stage(StageTemplate):
                     st = dict(st, bpm=round(float(st.get("bpm") or 90) * speed, 1))
                 steps.append(st)
             level = dict(level, data=dict(data, steps=steps))
-        opts = dr.js({"skin": skin, "trail": trail, "subtitle": subtitle})
+        opts = dr.js({"skin": skin, "trail": trail, "subtitle": subtitle, "duo": bool(duo), "loop": {"bpm": loop_bpm} if loop_bpm else None})
         opts.onPause = anvil.js.report_exceptions(lambda *a: self.raise_event("paused"))
         opts.onFinish = anvil.js.report_exceptions(self._finish)
         opts.onFail = anvil.js.report_exceptions(self._fail)
@@ -38,6 +39,17 @@ class Stage(StageTemplate):
 
     def _fail(self, info, *rest):
         self.raise_event("failed", info=dr.py(info) or {})
+
+    def bars(self):
+        """What was missed where so far (for a run that is left early)."""
+        return (dr.py(self._stage.bars()) or {}) if self._stage is not None else {}
+
+    def keep_take(self, what):
+        """The run that just ended, for the practice diary ("Use that run"). It stays in this browser tab."""
+        if self._stage is not None:
+            t = self._stage.take()
+            if t.ev.length >= 8:
+                window.DR.lastTake = window.JSON.stringify(dr.js({"what": what, "ev": dr.py(t.ev)}))
 
     def running(self):
         return self._stage is not None

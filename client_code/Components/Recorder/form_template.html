@@ -1,0 +1,28 @@
+---
+custom_component: true
+events:
+- description: The recording changed (started, stopped, cleared); read .has_take
+  name: changed
+help_text: Records the keys as notes, or a real piano through the microphone (dr-rec.js DR.Rec). Set max_s before it is shown.
+toolbox_item:
+  group: Doremi Road
+  title: Recorder
+---
+<div class="drr">
+  <div class="drr-top">
+    <div class="drr-btns" anvil:name="start_box">
+      <anvil-component type="Button" name="keys_button" prop:text="● Record the keys" prop:role='["btn", "btn-primary"]'></anvil-component>
+      <anvil-component type="Button" name="mic_button" prop:text="🎙️ Record my real piano" prop:role='["btn"]'></anvil-component>
+    </div>
+    <div class="drr-btns" anvil:name="live_box">
+      <anvil-component type="Button" name="stop_button" prop:text="■ Stop" prop:role='["btn", "btn-primary"]'></anvil-component>
+    </div>
+    <div class="drr-btns" anvil:name="done_box">
+      <anvil-component type="Button" name="play_button" prop:text="▶ Listen" prop:role='["btn"]'></anvil-component>
+      <anvil-component type="Button" name="again_button" prop:text="Record again" prop:role='["btn", "btn-ghost"]'></anvil-component>
+    </div>
+    <anvil-component type="Label" name="info_label" prop:role='["drr-info"]'></anvil-component>
+  </div>
+  <canvas class="drr-cv drr-cv-big" aria-hidden="true"></canvas>
+  <div class="drr-kb" data-kb></div>
+</div>

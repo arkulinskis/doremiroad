@@ -3,7 +3,7 @@ import anvil.js
 from anvil.js import window
 
 from ._anvil_designer import SettingsPanelTemplate
-from ... import dr, state
+from ... import dr, posture, state
 
 TOGGLES = [("sfx_box", "sfx", "Sound effects"), ("ambient_box", "ambient", "Ambient music on the map"),
            ("keysound_box", "keySound", "Piano sound for the on-screen and computer keys"),
@@ -21,6 +21,9 @@ class SettingsPanel(SettingsPanelTemplate):
             state.set_control_attr(box, "aria-label", caption)
             state.set_control_attr(box, "role", "switch")
             box.add_event_handler("change", self._make_toggle(box, key))
+        state.set_control_attr(self.posture_box, "aria-label", "Posture moments between levels")
+        state.set_control_attr(self.posture_box, "role", "switch")
+        self.posture_box.checked = posture.wanted()
         state.set_control_attr(self.lat_down, "aria-label", "Timing 10 milliseconds earlier")
         state.set_control_attr(self.lat_up, "aria-label", "Timing 10 milliseconds later")
         state.live(self.lat_label)
@@ -59,6 +62,10 @@ class SettingsPanel(SettingsPanelTemplate):
                                 "denied": "Blocked. Allow MIDI in the browser's site settings.",
                                 "ready": "Allowed, but no keyboard found. Plug one in."}.get(st, "Not connected.")
         self.midi_button.visible = st not in ("on", "unsupported")
+
+    @handle("posture_box", "change")
+    def posture_box_change(self, **event_args):
+        posture.set_wanted(bool(self.posture_box.checked))
 
     def touch_click(self, event):
         dr.set_setting("touch", str(event.currentTarget.getAttribute("data-v")))

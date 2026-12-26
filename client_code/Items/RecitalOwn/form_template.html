@@ -1,0 +1,20 @@
+<div class="drc-own-card">
+  <div class="drc-head">
+    <div>
+      <anvil-component type="Label" name="title_label" prop:role='["drc-title"]'></anvil-component>
+      <anvil-component type="Label" name="sub_label" prop:role='["drl-sub"]'></anvil-component>
+    </div>
+    <div class="drs-btns" anvil:name="links_box">
+      <anvil-component type="Button" name="play_link" prop:text="Copy the players' link" prop:role='["btn", "btn-sm", "btn-primary"]'></anvil-component>
+      <anvil-component type="Button" name="listen_link" prop:text="Copy the audience's link" prop:role='["btn", "btn-sm"]'></anvil-component>
+      <a class="ui-btn sm" href="#recital" anvil:dom-node="see">See the programme</a>
+    </div>
+  </div>
+  <anvil-component type="RepeatingPanel" name="items_panel" prop:item_template="Doremi_Road.Items.RecItem" prop:role='["drl-list"]'></anvil-component>
+  <anvil-component type="Label" name="empty_label" prop:role='["drl-sub"]' prop:text="No recordings yet. Send the players' link to your students."></anvil-component>
+  <div class="drs-btns">
+    <anvil-component type="Button" name="edit_button" prop:text="Change date or text" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+    <anvil-component type="Button" name="new_button" prop:text="New links" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+    <anvil-component type="Button" name="delete_button" prop:text="Delete the recital" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+  </div>
+</div>

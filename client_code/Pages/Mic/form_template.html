@@ -1,0 +1,39 @@
+<anvil-form layout="Doremi_Road.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="g-page">
+      <h1 class="page-h">Play your real piano</h1>
+      <p class="lede">Put your phone or laptop near the piano. The app listens for single notes and moves the road on. The sound is used on this device at that moment: nothing is recorded, nothing is sent.</p>
+      <div class="drk">
+        <div class="drk-side">
+          <h2 class="drs-h">The app must not hear itself</h2>
+          <div class="ui-seg" role="group" aria-label="How you hear the app">
+            <button type="button" anvil:name="quiet_b" data-v="quiet" anvil:on-dom:click="self.how_click">The app stays silent</button>
+            <button type="button" anvil:name="phones_b" data-v="phones" anvil:on-dom:click="self.how_click">I wear headphones</button>
+          </div>
+          <anvil-component type="Label" name="how_label" prop:role='["drl-sub"]'></anvil-component>
+          <div class="drs-btns">
+            <anvil-component type="Button" name="go_button" prop:text="🎙️ Start listening" prop:role='["btn", "btn-primary", "btn-lg"]'></anvil-component>
+            <anvil-component type="Button" name="stop_button" prop:text="Stop listening" prop:role='["btn", "btn-lg"]'></anvil-component>
+          </div>
+          <anvil-component type="Label" name="error_label" prop:role='["msg-error"]'></anvil-component>
+        </div>
+        <div class="drk-hear">
+          <anvil-component type="Label" name="note_label" prop:role='["drk-note"]' prop:text="♪"></anvil-component>
+          <span class="drk-level"><i anvil:dom-node="level"></i></span>
+          <anvil-component type="Label" name="hint_label" prop:role='["drl-sub"]' prop:text="Start listening, then play a few single notes."></anvil-component>
+        </div>
+      </div>
+      <div class="drr-kb drk-kb"><anvil-component type="Doremi_Road.Components.Keys" name="keys"></anvil-component></div>
+      <div class="drs-btns" anvil:name="next_box">
+        <a class="ui-btn primary" href="#songs">Pick a song</a><a class="ui-btn" href="#map">Back to the map</a>
+      </div>
+      <h2 class="sec-h">What it can and can't do</h2>
+      <ul class="how">
+        <li><b>Single notes work best from C3 to C7.</b> In our tests with computer-made piano tones, with echo and noise in the room, it named about 97 of 100 notes between C3 and B5, and about 80 of 100 in the lowest octave.</li>
+        <li><b>Chords aren't scored this way.</b> It hears one note of a chord, not all of them, so levels with chords and both hands together ask for a MIDI cable or the keys on the screen.</li>
+        <li><b>Not tested on every piano.</b> No real piano has been measured yet. If notes are missed, move the microphone closer and close the window.</li>
+        <li><b>A cable is always more exact.</b> If your piano has a USB or MIDI socket, <a href="#practice">connect it</a> instead.</li>
+      </ul>
+    </div>
+  </anvil-block>
+</anvil-form>

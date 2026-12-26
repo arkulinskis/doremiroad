@@ -1,0 +1,60 @@
+<anvil-form layout="Doremi_Road.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="g-page drc-page">
+      <!-- the owner -->
+      <div anvil:name="own_box">
+        <h1 class="page-h">Recital by link</h1>
+        <p class="lede">A private evening for families who can't be there. Players send a recording with one link, the audience listens with another. Nicknames only, no comments, no counts, and the page closes on the day you choose.</p>
+        <div class="drc-form" anvil:name="form_box">
+          <label class="ui-field"><span>Name</span><anvil-component type="TextBox" name="title_box" prop:placeholder="Winter recital"></anvil-component></label>
+          <label class="ui-field narrow"><span>Date</span><input type="date" anvil:dom-node="date" aria-label="Date of the recital"></label>
+          <label class="ui-field narrow"><span>Closes after</span><input type="date" anvil:dom-node="ends" aria-label="Day the page closes"></label>
+          <label class="ui-field drc-wide"><span>A word of welcome <em>(optional)</em></span><anvil-component type="TextArea" name="intro_box"></anvil-component></label>
+          <div class="drs-btns">
+            <anvil-component type="Button" name="save_button" prop:text="Make the recital" prop:role='["btn", "btn-primary"]'></anvil-component>
+            <anvil-component type="Button" name="cancel_button" prop:text="Cancel" prop:role='["btn", "btn-ghost"]'></anvil-component>
+          </div>
+          <anvil-component type="Label" name="error_label" prop:role='["msg-error"]'></anvil-component>
+        </div>
+        <a class="ui-btn primary lg" href="#auth" anvil:dom-node="signin">Sign in to plan a recital</a>
+        <anvil-component type="Button" name="new_button" prop:text="Plan another recital" prop:role='["btn"]'></anvil-component>
+        <anvil-component type="RepeatingPanel" name="own_panel" prop:item_template="Doremi_Road.Items.RecitalOwn"></anvil-component>
+      </div>
+
+      <!-- the programme (audience) -->
+      <div class="drc-prog" anvil:name="prog_box">
+        <anvil-component type="Label" name="prog_date" prop:role='["drc-date"]'></anvil-component>
+        <anvil-component type="Label" name="prog_title" prop:role='["drc-big"]'></anvil-component>
+        <anvil-component type="Label" name="prog_intro" prop:role='["drc-intro"]'></anvil-component>
+        <anvil-component type="RepeatingPanel" name="prog_panel" prop:item_template="Doremi_Road.Items.RecItem" prop:role='["drl-list"]'></anvil-component>
+        <anvil-component type="Label" name="prog_note" prop:role='["drl-sub"]'></anvil-component>
+      </div>
+
+      <!-- the players -->
+      <div anvil:name="stage_box">
+        <anvil-component type="Label" name="stage_title" prop:role='["page-title"]'></anvil-component>
+        <anvil-component type="Label" name="stage_lede" prop:role='["lede"]'></anvil-component>
+        <div class="drc-form">
+          <label class="ui-field"><span>First name or nickname <em>(the audience sees it)</em></span><anvil-component type="TextBox" name="nick_box"></anvil-component></label>
+          <label class="ui-field"><span>Your piece</span><anvil-component type="DropDown" name="piece_drop"></anvil-component></label>
+        </div>
+        <anvil-component type="Doremi_Road.Components.Recorder" name="rec"></anvil-component>
+        <div class="drs-btns" anvil:name="send_box">
+          <anvil-component type="CheckBox" name="ok_box" prop:text="I'm a parent, or my parent knows. Everybody with the audience link can hear this until the closing day."></anvil-component>
+          <anvil-component type="Button" name="send_button" prop:text="Send my piece" prop:role='["btn", "btn-primary", "btn-lg"]'></anvil-component>
+        </div>
+        <anvil-component type="Label" name="send_error" prop:role='["msg-error"]'></anvil-component>
+        <section class="drd-sec" anvil:name="mine_box">
+          <h2 class="sec-h">Sent from this browser</h2>
+          <anvil-component type="RepeatingPanel" name="mine_panel" prop:item_template="Doremi_Road.Items.PickRow" prop:role='["drl-list"]'></anvil-component>
+        </section>
+      </div>
+
+      <div class="hw-state" anvil:name="closed_box">
+        <h1 class="page-h">This recital is closed</h1>
+        <anvil-component type="Label" name="closed_label" prop:role='["lede"]'></anvil-component>
+        <a class="ui-btn primary lg" href="#landing">Open Doremi Road</a>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

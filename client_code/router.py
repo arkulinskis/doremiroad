@@ -13,7 +13,7 @@ import anvil
 import anvil.js
 from anvil.js import window
 
-from . import state
+from . import dr, state
 
 PAGES = {
     "landing": (None, "Learn piano and music theory as a game"),
@@ -29,6 +29,17 @@ PAGES = {
     "hw": (None, "Homework"),
     "report": (None, "My practice week"),
     "r": (None, "Practice report"),
+    "studio": (None, "Studio"),
+    "join": (None, "Join a studio"),
+    "mystudio": (None, "My teacher's studio"),
+    "piece": (None, "Bring your piece"),
+    "loop": (None, "One bar"),
+    "bench": (None, "Two players"),
+    "diary": (None, "Practice diary"),
+    "recital": (None, "Recital"),
+    "feel": (None, "Play by feel"),
+    "posture": (None, "Posture moments"),
+    "mic": (None, "Play your real piano"),
     "auth": ("guest", "Sign in"),
     "admin": ("admin", "Level editor"),
 }
@@ -39,7 +50,11 @@ APP_NAME = "Doremi Road"
 _r: dict = {"after": "", "listening": False, "page": None}
 
 
-def _form(name):
+PAGE_ARG = ("report", "r", "join", "mystudio", "loop", "play")   # Forms that serve several addresses get page=name
+EAR = ("mic", "play", "loop", "feel", "practice", "songs", "map", "piece", "hw")   # the microphone stays on here (dr-ear.js)
+
+
+def _form(name, args=()):
     """The page's Form class (imported when first needed, so start-up stays quick)."""
     if name == "landing":
         from .Pages.Landing import Landing
@@ -74,9 +89,36 @@ def _form(name):
     if name == "shop":
         from .Pages.Shop import Shop
         return Shop
-    if name == "play":
+    if name in ("play", "loop") or (name == "bench" and args):
         from .Pages.Play import Play
         return Play
+    if name == "studio":
+        from .Pages.Studio import Studio
+        return Studio
+    if name in ("join", "mystudio"):
+        from .Pages.MyStudio import MyStudio
+        return MyStudio
+    if name == "piece":
+        from .Pages.Piece import Piece
+        return Piece
+    if name == "bench":
+        from .Pages.Bench import Bench
+        return Bench
+    if name == "diary":
+        from .Pages.Diary import Diary
+        return Diary
+    if name == "recital":
+        from .Pages.Recital import Recital
+        return Recital
+    if name == "feel":
+        from .Pages.Feel import Feel
+        return Feel
+    if name == "posture":
+        from .Pages.Posture import Posture
+        return Posture
+    if name == "mic":
+        from .Pages.Mic import Mic
+        return Mic
     if name == "auth":
         from .Pages.Auth import Auth
         return Auth
@@ -130,7 +172,9 @@ def show():
             print("leave failed: %r" % e)
     window.document.title = PAGES[name][1] + " · " + APP_NAME
     window.UI_READY = False
-    page = _form(name)(args=args, page=name) if name in ("report", "r") else _form(name)(args=args)
+    if name not in EAR or (name == "bench" and args):
+        dr.ear_stop()
+    page = _form(name, args)(args=args, page=name) if name in PAGE_ARG or (name == "bench" and args) else _form(name)(args=args)
     _r["page"] = page
     anvil.open_form(page)
     shell = getattr(page, "layout", None)

@@ -1,0 +1,56 @@
+<anvil-form layout="Doremi_Road.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="g-page drp-page">
+      <anvil-component type="Label" name="title_label" prop:role='["page-title"]' prop:text="Bring your piece"></anvil-component>
+      <anvil-component type="Label" name="lede_label" prop:role='["lede"]'></anvil-component>
+
+      <div class="drp-play" anvil:name="play_box">
+        <anvil-component type="RepeatingPanel" name="modes_panel" prop:item_template="Doremi_Road.Items.PickRow" prop:role='["drl-list"]'></anvil-component>
+        <div class="drs-btns">
+          <anvil-component type="Button" name="hear_button" prop:text="♪ Hear it" prop:role='["btn"]'></anvil-component>
+          <a class="ui-btn" href="#bench" anvil:dom-node="bench_link">👥 Two players</a>
+          <anvil-component type="Button" name="edit_button" prop:text="Change the notes" prop:role='["btn", "btn-ghost"]'></anvil-component>
+        </div>
+      </div>
+
+      <div anvil:name="make_box">
+        <section class="drp-file" anvil:name="file_box">
+          <div>
+            <h2 class="sec-h">From a file</h2>
+            <p class="muted">MIDI (.mid) or MusicXML (.musicxml, .xml, .mxl), up to 1 MB. The file is read on this device and never uploaded. A PDF or a photo doesn't work: too many notes come out wrong.</p>
+            <label class="ui-btn"><input type="file" accept=".mid,.midi,.musicxml,.xml,.mxl" anvil:dom-node="file" class="ui-sr"><span>Choose a file</span></label>
+          </div>
+          <div class="drp-parts" anvil:name="parts_box">
+            <label class="ui-field"><span>Right hand</span><anvil-component type="DropDown" name="right_drop"></anvil-component></label>
+            <label class="ui-field"><span>Left hand</span><anvil-component type="DropDown" name="left_drop"></anvil-component></label>
+          </div>
+          <anvil-component type="RepeatingPanel" name="said_panel" prop:item_template="Doremi_Road.Items.RewardLine" prop:role='["drs-lines"]'></anvil-component>
+          <anvil-component type="Label" name="file_error" prop:role='["msg-error"]'></anvil-component>
+        </section>
+        <section>
+          <h2 class="sec-h">Note by note</h2>
+          <div class="drp-host" anvil:dom-node="editor"></div>
+        </section>
+        <section class="drp-save">
+          <label class="ui-field"><span>Name of the piece</span><anvil-component type="TextBox" name="name_box"></anvil-component></label>
+          <label class="ui-field narrow"><span>Beats a minute</span><anvil-component type="TextBox" name="bpm_box" prop:text="90" prop:type="number"></anvil-component></label>
+          <label class="ui-field narrow" anvil:name="bar_field"><span>Beats in a bar</span><anvil-component type="DropDown" name="bar_drop"></anvil-component></label>
+          <div class="drp-ticks">
+            <anvil-component type="CheckBox" name="rights_box" prop:text="I may use this piece here: I wrote it, it is in the public domain, or I have permission."></anvil-component>
+            <anvil-component type="CheckBox" name="share_box" prop:text="My students can play it"></anvil-component>
+          </div>
+          <div class="drs-btns">
+            <anvil-component type="Button" name="save_button" prop:text="Save the piece" prop:role='["btn", "btn-primary", "btn-lg"]'></anvil-component>
+            <a class="ui-btn" href="#auth/signup" anvil:dom-node="signup">Create an account to keep it</a>
+          </div>
+          <anvil-component type="Label" name="error_label" prop:role='["msg-error"]'></anvil-component>
+          <anvil-component type="Label" name="room_label" prop:role='["drl-sub"]'></anvil-component>
+        </section>
+      </div>
+      <section anvil:name="list_box" class="drp-list">
+        <h2 class="sec-h">Your pieces</h2>
+        <anvil-component type="RepeatingPanel" name="list_panel" prop:item_template="Doremi_Road.Items.PickRow" prop:role='["drl-list"]'></anvil-component>
+      </section>
+    </div>
+  </anvil-block>
+</anvil-form>

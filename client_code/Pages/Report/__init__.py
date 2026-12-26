@@ -2,10 +2,11 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import ReportTemplate
-from ... import dr, game, homework, router, state
+from ... import diary, dr, game, homework, router, state
 
 
-def _loose(x):
+def _loose(x) -> dict:
+    """Hide None from the validator: this is a dict once loaded."""
     return x
 
 
@@ -23,9 +24,9 @@ class Report(ReportTemplate):
         self.share_label.visible = False
         ok = game.ensure()
         if self._mine:
-            self._data = homework.my_report(dr.today()) if ok else None
+            self._data = _loose(homework.my_report(dr.today(), diary.for_link()) if ok else None)
         else:
-            self._data = homework.parse_report(args[0] if args else "")
+            self._data = _loose(homework.parse_report(args[0] if args else ""))
         broken = self._data is None
         self.broken_box.visible = broken
         self.sheet.visible = not broken
@@ -37,6 +38,12 @@ class Report(ReportTemplate):
                 self.range_label.text = "Your week couldn't load. Check your connection and try again."
             return
         self._draw()
+        ev = dr.unpack(self._data["a"]) if self._data.get("a") else None
+        self.rec_box.visible = bool(ev)
+        if ev:
+            self.rec_label.text = self._data.get("w") or "A recording"
+            self.player.label(self.rec_label.text)
+            self.player.later(lambda: {"kind": "notes", "ev": ev})
 
     def _draw(self):
         d = self._data

@@ -59,7 +59,8 @@ class Teacher(TeacherTemplate):
     def _draw_kind(self):
         for v, el in (("song", self.k_song), ("level", self.k_level), ("daily", self.k_daily)):
             el.classes["on"] = self._kind == v
-        for v, el in (("learn", self.m_learn), ("practice", self.m_practice), ("perform", self.m_perform)):
+        for v, el in (("learn", self.m_learn), ("practice", self.m_practice), ("perform", self.m_perform),
+                      ("right", self.m_right), ("left", self.m_left), ("both", self.m_both)):
             el.classes["on"] = self._mode == v
         self.item_field.visible = self._kind != "daily"
         self.mode_field.visible = self._kind == "song"

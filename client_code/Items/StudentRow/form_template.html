@@ -1,0 +1,56 @@
+<div class="drs-row" anvil:name="row">
+  <div class="drs-line">
+    <div class="drs-who">
+      <anvil-component type="Label" name="nick_label" prop:role='["drs-nick"]'></anvil-component>
+      <anvil-component type="Label" name="seen_label" prop:role='["drl-sub"]'></anvil-component>
+    </div>
+    <div class="drs-week">
+      <div class="drs-bars" anvil:dom-node="bars" role="img"></div>
+      <anvil-component type="Label" name="min_label" prop:role='["drs-min"]'></anvil-component>
+    </div>
+    <div class="drs-hard">
+      <anvil-component type="Label" name="hard_label" prop:role='["drs-hardtxt"]'></anvil-component>
+      <anvil-component type="Label" name="hard_sub" prop:role='["drl-sub"]'></anvil-component>
+    </div>
+    <div class="drs-next">
+      <anvil-component type="Label" name="next_label" prop:role='["drl-title"]'></anvil-component>
+      <anvil-component type="Label" name="why_label" prop:role='["drl-sub"]'></anvil-component>
+    </div>
+    <div class="drs-go">
+      <anvil-component type="Button" name="give_button" prop:text="Give it" prop:role='["btn", "btn-sm", "btn-primary"]'></anvil-component>
+      <anvil-component type="Button" name="more_button" prop:text="More" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+    </div>
+  </div>
+  <div class="drs-more" anvil:name="more_box">
+    <div class="drs-col">
+      <h3 class="drs-h">Homework</h3>
+      <anvil-component type="Label" name="hw_label" prop:role='["drl-sub"]'></anvil-component>
+      <anvil-component type="RepeatingPanel" name="hw_panel" prop:item_template="Doremi_Road.Items.RewardLine" prop:role='["drs-lines"]'></anvil-component>
+      <div class="drs-ideas" anvil:name="ideas_box">
+        <h3 class="drs-h">Other ideas</h3>
+        <anvil-component type="RepeatingPanel" name="ideas_panel" prop:item_template="Doremi_Road.Items.PickRow" prop:role='["drl-list"]'></anvil-component>
+      </div>
+      <div class="drs-btns" anvil:name="own_box">
+        <anvil-component type="Button" name="pick_button" prop:text="Choose something else" prop:role='["btn", "btn-sm"]'></anvil-component>
+        <anvil-component type="Button" name="clear_button" prop:text="Take homework back" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+      </div>
+    </div>
+    <div class="drs-col">
+      <h3 class="drs-h">All hard bars</h3>
+      <anvil-component type="RepeatingPanel" name="hard_panel" prop:item_template="Doremi_Road.Items.RewardLine" prop:role='["drs-lines"]'></anvil-component>
+      <h3 class="drs-h">Cleared in two weeks</h3>
+      <anvil-component type="RepeatingPanel" name="done_panel" prop:item_template="Doremi_Road.Items.RewardLine" prop:role='["drs-lines"]'></anvil-component>
+      <anvil-component type="Label" name="done_empty" prop:role='["drl-sub"]' prop:text="Nothing yet."></anvil-component>
+    </div>
+    <div class="drs-col" anvil:name="note_box_wrap">
+      <label class="ui-field"><span>Your private note <em>(the student never sees it)</em></span><anvil-component type="TextArea" name="note_box"></anvil-component></label>
+      <div class="drs-btns">
+        <anvil-component type="Button" name="note_button" prop:text="Save note" prop:role='["btn", "btn-sm"]'></anvil-component>
+        <anvil-component type="Button" name="diary_button" prop:text="Recordings" prop:role='["btn", "btn-sm"]'></anvil-component>
+        <anvil-component type="Button" name="remove_button" prop:text="Remove student" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+      </div>
+      <anvil-component type="RepeatingPanel" name="diary_panel" prop:item_template="Doremi_Road.Items.DiaryRow" prop:role='["drl-list"]'></anvil-component>
+      <anvil-component type="Label" name="diary_label" prop:role='["drl-sub"]'></anvil-component>
+    </div>
+  </div>
+</div>

@@ -213,12 +213,16 @@ ok(st["rank"]["idx"] >= 6, "whole road: rank %s" % st["rank"]["name"])
 ana = user("ana@example.com")
 anvil.users.CURRENT[0] = ana
 s = G.get_state(TODAY.isoformat())
-ok(s["ok"] and s["me"]["name"] == "ana" and not s["me"]["is_admin"], "signed-in state")
+ok(s["ok"] and s["me"]["name"] == "Traveller" and not s["me"]["named"] and not s["me"]["is_admin"], "signed-in state, no name made from the email")
 r = G.import_guest(p, TODAY.isoformat())
 ok(r["progress"]["levels"].get("ivory-1"), "guest progress moves into a new account")
 r = G.finish_level("ivory-1", result(lv("ivory-1")["data"]), TODAY.isoformat())
 ok(r["ok"] and r["report"]["leaderboard"]["you"]["score"] > 0, "leaderboard entry saved")
 ok(G.leaderboard("ivory-1")["total"] == 1, "leaderboard has one entry")
+ok(G.leaderboard("ivory-1")["top"][0]["name"] == "A player", "leaderboard: no name typed = 'A player'")
+ana["display_name"] = "ana"  # what older versions filled in from the address
+ok(G.leaderboard("ivory-1")["top"][0]["name"] == "A player", "leaderboard: an old name made from the email isn't shown")
+ok(not G.set_name("ana@example.com", TODAY.isoformat())["ok"], "an email address isn't a name")
 r = G.set_name("  Ana   Keys ", TODAY.isoformat())
 ok(r["me"]["name"] == "Ana Keys", "display name set")
 r = Admin.admin_state if False else None

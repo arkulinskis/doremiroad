@@ -1,0 +1,46 @@
+<anvil-form layout="Doremi_Road.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="g-page drs-page">
+      <anvil-component type="Label" name="title_label" prop:role='["page-title"]'></anvil-component>
+      <anvil-component type="Label" name="lede_label" prop:role='["lede"]'></anvil-component>
+
+      <div class="drm" anvil:name="join_box">
+        <div class="drm-form">
+          <label class="ui-field" anvil:name="code_field"><span>Studio code from your teacher</span><anvil-component type="TextBox" name="code_box" prop:placeholder="ABCD EFGH"></anvil-component></label>
+          <label class="ui-field"><span>First name or nickname <em>(no full name, no email address)</em></span><anvil-component type="TextBox" name="nick_box"></anvil-component></label>
+          <anvil-component type="CheckBox" name="ok_box" prop:text="I have seen what my teacher will see. I am a parent, or my parent knows I'm joining." prop:role='["drm-ok"]'></anvil-component>
+          <anvil-component type="Button" name="join_button" prop:text="Join" prop:role='["btn", "btn-primary", "btn-lg"]'></anvil-component>
+          <anvil-component type="Label" name="error_label" prop:role='["msg-error"]'></anvil-component>
+        </div>
+        <div class="drm-see">
+          <h2 class="sec-h">What your teacher will see</h2>
+          <anvil-component type="RepeatingPanel" name="see_panel" prop:item_template="Doremi_Road.Items.RewardLine" prop:role='["drs-lines"]'></anvil-component>
+          <p class="muted small">Never: an email address, a birthday, a photo, where you are, or pieces you brought for yourself. Other students see nothing about you. You can leave at any time, and leaving deletes all of it.</p>
+        </div>
+      </div>
+
+      <div anvil:name="mine_box">
+        <h2 class="sec-h">What your teacher sees right now</h2>
+        <div class="drs-table"><anvil-component type="RepeatingPanel" name="row_panel" prop:item_template="Doremi_Road.Items.StudentRow" prop:role='["drs-rows"]'></anvil-component></div>
+        <p class="muted small">This is the same row your teacher has, not a summary of it. Your teacher can also write a private note about lessons, which isn't shown here.</p>
+        <div class="drs-below">
+          <section anvil:name="hw_box">
+            <h2 class="sec-h">Homework</h2>
+            <anvil-component type="Label" name="hw_label" prop:role='["drl-sub"]'></anvil-component>
+            <a class="ui-btn primary" href="#hw">Open the checklist</a>
+          </section>
+          <section anvil:name="pieces_box">
+            <h2 class="sec-h">Pieces from your teacher</h2>
+            <anvil-component type="RepeatingPanel" name="pieces_panel" prop:item_template="Doremi_Road.Items.PickRow" prop:role='["drl-list"]'></anvil-component>
+          </section>
+          <section>
+            <h2 class="sec-h">Practice diary</h2>
+            <p class="muted">Record a minute and send it to your teacher, when you want to.</p>
+            <a class="ui-btn" href="#diary">Open my diary</a>
+          </section>
+        </div>
+        <div class="drs-btns drm-leave"><anvil-component type="Button" name="leave_button" prop:text="Leave the studio and delete this" prop:role='["btn", "btn-danger"]'></anvil-component></div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

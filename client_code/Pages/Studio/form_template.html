@@ -1,0 +1,70 @@
+<anvil-form layout="Doremi_Road.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="g-page drs-page">
+      <div class="drs-head">
+        <div>
+          <anvil-component type="Label" name="title_label" prop:role='["page-title"]' prop:text="Your studio"></anvil-component>
+          <anvil-component type="Label" name="lede_label" prop:role='["lede"]'></anvil-component>
+        </div>
+        <div class="drs-code" anvil:name="code_box">
+          <span class="drl-sub">Studio code</span>
+          <anvil-component type="Label" name="code_label" prop:role='["drs-codetxt"]'></anvil-component>
+          <div class="drs-btns">
+            <anvil-component type="Button" name="copy_button" prop:text="Copy the link for students" prop:role='["btn", "btn-primary", "btn-sm"]'></anvil-component>
+            <anvil-component type="Button" name="set_button" prop:text="Settings" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+          </div>
+        </div>
+      </div>
+
+      <div class="drs-set" anvil:name="set_box">
+        <label class="ui-field"><span>Studio name, as students see it</span><anvil-component type="TextBox" name="name_box" prop:placeholder="Ms. Lee"></anvil-component></label>
+        <div class="drs-btns">
+          <anvil-component type="Button" name="open_button" prop:text="Open my studio" prop:role='["btn", "btn-primary"]'></anvil-component>
+          <anvil-component type="Button" name="newcode_button" prop:text="Make a new code" prop:role='["btn", "btn-ghost"]'></anvil-component>
+          <anvil-component type="Button" name="close_button" prop:text="Close the studio" prop:role='["btn", "btn-ghost", "btn-danger"]'></anvil-component>
+        </div>
+        <anvil-component type="Label" name="error_label" prop:role='["msg-error"]'></anvil-component>
+      </div>
+
+      <div class="drs-table" anvil:name="table_box">
+        <anvil-component type="Label" name="example_label" prop:role='["drs-example"]' prop:text="Example: three invented students"></anvil-component>
+        <div class="drs-cols" aria-hidden="true"><span>Student</span><span>Last 7 days</span><span>Hardest bar</span><span>Suggested next</span><span></span></div>
+        <anvil-component type="RepeatingPanel" name="rows_panel" prop:item_template="Doremi_Road.Items.StudentRow" prop:role='["drs-rows"]'></anvil-component>
+        <anvil-component type="Label" name="room_label" prop:role='["drl-sub"]'></anvil-component>
+      </div>
+      <div class="drs-empty" anvil:name="empty_box">
+        <h2 class="sec-h">Nobody here yet</h2>
+        <p class="muted">Send your students the link. They pick a nickname, see exactly what you will see, and join. No account, no email address, no app to install.</p>
+      </div>
+
+      <div class="drs-below" anvil:name="below_box">
+        <section>
+          <h2 class="sec-h">Your pieces</h2>
+          <p class="muted">Bring a piece as MIDI or MusicXML, or write it note by note. Only you and your students can open it.</p>
+          <anvil-component type="RepeatingPanel" name="pieces_panel" prop:item_template="Doremi_Road.Items.PickRow" prop:role='["drl-list"]'></anvil-component>
+          <a class="ui-btn" href="#piece/new">Bring a piece</a>
+        </section>
+        <section>
+          <h2 class="sec-h">Recital by link</h2>
+          <p class="muted">A private page with a date, a programme and your students' recordings. Sound only, nicknames only, and it closes by itself.</p>
+          <a class="ui-btn" href="#recital">Plan a recital</a>
+        </section>
+        <section>
+          <h2 class="sec-h">Homework without a studio</h2>
+          <p class="muted">The homework link still works for students who shouldn't join anything: everything travels inside the link.</p>
+          <a class="ui-btn" href="#teacher">Make a homework link</a>
+        </section>
+      </div>
+
+      <div class="drs-why" anvil:name="why_box">
+        <h2 class="sec-h">What a studio does</h2>
+        <ul class="how">
+          <li><b>One screen.</b> Minutes, hard bars and homework for every student. No report links to open one by one.</li>
+          <li><b>Reasons, not guesses.</b> Every suggested task says why: "Bar 5, right hand, missed in 4 of the last 5 tries". You decide, one tap gives it.</li>
+          <li><b>Built for children.</b> Students join with a nickname. They see the same row you see, before and after joining, and leaving deletes it. Your private notes stay yours.</li>
+        </ul>
+        <div class="drs-btns"><a class="ui-btn primary lg" href="#auth" anvil:dom-node="signin">Sign in to open your studio</a><a class="ui-btn lg" href="#teacher">Send one homework link instead</a></div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

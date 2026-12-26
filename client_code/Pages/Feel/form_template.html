@@ -1,0 +1,31 @@
+<anvil-form layout="Doremi_Road.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="g-page">
+      <anvil-component type="Label" name="title_label" prop:role='["page-title"]' prop:text="Play by feel"></anvil-component>
+      <anvil-component type="Label" name="lede_label" prop:role='["lede"]'></anvil-component>
+      <div class="drf">
+        <div class="drf-menu">
+          <h2 class="drs-h">How it sounds</h2>
+          <div class="drf-list" anvil:dom-node="tasks" role="group" aria-label="Exercises"></div>
+          <h2 class="drs-h">A picture</h2>
+          <div class="drf-list" anvil:dom-node="moods" role="group" aria-label="Pictures"></div>
+        </div>
+        <div class="drf-main" anvil:dom-node="host">
+          <anvil-component type="Label" name="name_label" prop:role='["drf-name"]'></anvil-component>
+          <anvil-component type="Label" name="ask_label" prop:role='["drf-ask"]'></anvil-component>
+          <canvas class="drr-cv drf-cv" aria-hidden="true"></canvas>
+          <div class="drs-btns">
+            <anvil-component type="Button" name="go_button" prop:text="Start" prop:role='["btn", "btn-primary"]'></anvil-component>
+            <anvil-component type="Button" name="hear_button" prop:text="♪ Hear an example" prop:role='["btn"]'></anvil-component>
+            <anvil-component type="Button" name="done_button" prop:text="That's it" prop:role='["btn"]'></anvil-component>
+          </div>
+          <div class="drf-said" anvil:name="said_box" aria-live="polite">
+            <anvil-component type="Label" name="said_title" prop:role='["drf-saidtitle"]'></anvil-component>
+            <anvil-component type="RepeatingPanel" name="said_panel" prop:item_template="Doremi_Road.Items.RewardLine" prop:role='["drs-lines"]'></anvil-component>
+          </div>
+          <div class="drr-kb" data-kb></div>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

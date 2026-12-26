@@ -17,10 +17,13 @@ from . import dr, state
 GUEST_KEY = "dr.guest"  # the JavaScript version's browser key: guest progress carries over
 S: dict = {"me": None, "progress": None, "status": None, "journey": [], "catalog": None, "daily": None, "today": "",
      "guest": True, "sel": None, "loaded": False, "songs": {"shelves": [], "songs": []}}
-SONG_MODES = ("learn", "practice", "perform")
-SONG_MODE_NAMES = {"learn": "Learn", "practice": "Practice", "perform": "Perform"}
-SONG_MODE_ICONS = {"learn": "🐢", "practice": "🎯", "perform": "⭐"}
-SONG_MODE_SUBS = {"learn": "note by note", "practice": "70% speed", "perform": "full speed"}
+SONG_MODES = ("learn", "practice", "perform", "right", "left", "both")
+SONG_MODE_NAMES = {"learn": "Learn", "practice": "Practice", "perform": "Perform", "right": "Right hand",
+                   "left": "Left hand", "both": "Both hands"}
+SONG_MODE_ICONS = {"learn": "🐢", "practice": "🎯", "perform": "⭐", "right": "👉", "left": "👈", "both": "👐"}
+SONG_MODE_SUBS = {"learn": "note by note", "practice": "70% speed", "perform": "full speed", "right": "the app plays the left",
+                  "left": "the app plays the tune", "both": "70% speed"}
+PIECES: dict = {}   # own pieces opened this visit: {key: the server's piece_open()}
 C: dict = {"codex": {}, "composers": {}, "badges": {}, "shop": {}}
 
 
@@ -82,7 +85,10 @@ def load():
     if not r or not r.get("ok"):
         state.toast((r or {}).get("error") or "Could not load the road.", "error")
         return None
-    return apply(r)
+    apply(r)
+    from . import studio
+    studio.start()
+    return r
 
 
 def ensure():
@@ -100,7 +106,10 @@ def act(name, *args):
     if not r or not r.get("ok"):
         state.toast((r or {}).get("error") or "Something went wrong.", "error")
         return None
-    return apply(r)
+    apply(r)
+    if name.startswith("finish"):
+        _tell_studio()
+    return r
 
 
 def signed_in():
@@ -118,20 +127,81 @@ def signed_in():
     return True
 
 
-def log_practice(seconds, kind="run"):
+def log_practice(seconds, kind="run", where=None, bars=None):
     """Playing time that no finished run reported (a failed or quit run, a Practice Room session). Quiet: no spinner,
     no message if it fails (it's only the practice log)."""
     if not S["loaded"] or seconds < (10 if kind == "run" else 30):
         return
     try:
         if S["guest"]:
-            r = anvil.server.call_s("guest_log_practice", S["progress"], int(seconds), kind, dr.today())
+            r = anvil.server.call_s("guest_log_practice", S["progress"], int(seconds), kind, dr.today(), where, bars)
         else:
-            r = anvil.server.call_s("log_practice", int(seconds), kind, dr.today())
+            r = anvil.server.call_s("log_practice", int(seconds), kind, dr.today(), where, bars)
     except Exception as e:
         print("log_practice failed: %r" % e)
         return
     apply(r)
+    _tell_studio()
+
+
+def _tell_studio():
+    """If this browser is in a teacher's studio, the studio gets the new state (quietly, a moment later)."""
+    from . import studio
+    studio.sync_soon()
+
+
+def hard_bars(least=2):
+    """Bars to work on, hardest first: [{"w": where, "b": "r5", "miss": 3, "of": 5}] (the server keeps the last five tries)."""
+    out = []
+    for i, (w, bars) in enumerate((S["progress"].get("hard") or {}).items()):
+        for b, t in bars.items():
+            if t.count("1") >= least:
+                out.append({"w": w, "b": b, "miss": t.count("1"), "of": len(t), "i": i})
+    out.sort(key=lambda x: (-x["miss"], -x["i"], x["b"]))
+    return out
+
+
+def piece(key):
+    """An own piece, from the server once per visit. None when it can't be opened here."""
+    if key not in PIECES:
+        from . import studio
+        r = _call("piece_open", key, studio.token())
+        if not r or not r.get("ok"):
+            return None
+        PIECES[key] = r
+    return PIECES[key]
+
+
+def piece_title(key):
+    from . import studio
+    return (PIECES.get(key) or {}).get("title") or studio.piece_name(key) or "A piece of your own"
+
+
+def piece_stars(key):
+    r = (S["progress"].get("pieces") or {}).get(key) or {}
+    return {m: int(r.get(m) or 0) for m in SONG_MODES}
+
+
+def loop_source(where, bar):
+    """What the loop needs to know about a hard bar: {title, seq, bpm, left} or None. seq = the hand that is practised."""
+    hand, n = bar[:1], bar[1:]
+    if hand not in ("r", "l") or not n.isdigit():
+        return None
+    if where.startswith("l."):
+        key, _dot, i = where[2:].rpartition(".")
+        x = find_level(key)
+        steps = (x["l"]["data"].get("steps") or []) if x else []
+        st = steps[int(i)] if i.isdigit() and int(i) < len(steps) else None
+        if x is None or st is None or st.get("t") != "rush":
+            return None
+        src = {"title": x["l"]["name"], "seq": st.get("seq"), "bpm": float(st.get("bpm") or 90)}
+    else:
+        s = piece(where[2:]) if where.startswith("p.") else song(where)
+        if s is None:
+            return None
+        src = {"title": s["title"], "seq": s["left"] if hand == "l" else s["seq"], "bpm": float(s["bpm"])}
+    cut = dr.slice_bar(src["seq"], int(n))
+    return dict(src, cut=cut) if cut else None
 
 
 def rename(name):

@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import ProfileTemplate
-from ... import auth, dr, game, router, state
+from ... import auth, dr, game, lifetime, router, state
 
 
 class Profile(ProfileTemplate):
@@ -25,6 +25,8 @@ class Profile(ProfileTemplate):
         self.name_box.text = me.get("name") or ""
         state.set_control_attr(self.name_box, "maxlength", "24")
         state.set_control_attr(self.name_box, "autocomplete", "nickname")
+        self.life_button.visible = lifetime.gate_on() and not guest
+        self.name_hint.visible = not guest and not me.get("named")
         self.admin_button.visible = bool(me.get("is_admin"))
         self.signup_button.visible = guest
         self.signin_button.visible = guest
@@ -47,6 +49,11 @@ class Profile(ProfileTemplate):
     def admin_button_click(self, **event_args):
         self._close()
         router.go("admin")
+
+    @handle("life_button", "click")
+    def life_button_click(self, **event_args):
+        self._close()
+        lifetime.offer()
 
     @handle("how_button", "click")
     def how_button_click(self, **event_args):

@@ -4,7 +4,8 @@ from ._anvil_designer import HomeworkTemplate
 from ... import dr, game, homework, router, state
 
 
-def _loose(x):
+def _loose(x) -> dict:
+    """Hide None from the validator: these are dicts once loaded."""
     return x
 
 
@@ -33,7 +34,7 @@ class Homework(HomeworkTemplate):
                         state.toast("New homework from %s. It replaces the one you had." % homework.teacher_name(hw))
         else:
             s = homework.stored()
-            self._hw = s["hw"] if s else None
+            self._hw = _loose(s["hw"] if s else None)
         self.broken_box.visible = broken
         self.empty_box.visible = not broken and self._hw is None
         self.main_box.visible = self._hw is not None

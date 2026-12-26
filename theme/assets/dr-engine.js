@@ -919,6 +919,7 @@
     root.querySelector('[data-a="pause"]').addEventListener('click', function () { if (o.onPause) o.onPause(); });
     var api = {
       start: function () { S.t0 = performance.now(); next(); },
+      bars: function () { return S.bars; },
       take: function () { return { ms: Math.round(performance.now() - S.t0 - S.off), ev: S.take }; },
       pause: function () { if (!S.paused) S.p0 = performance.now(); S.paused = true; if (cur && cur.pause) cur.pause(); DR.Input.releaseAll(); },
       resume: function () { if (S.paused) S.off += performance.now() - S.p0; S.paused = false; if (cur && cur.resume) cur.resume(); },

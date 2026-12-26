@@ -1,0 +1,13 @@
+---
+custom_component: true
+help_text: |-
+  Plays one recording (dr-rec.js DR.Player). show(kind, ev, media) loads it: kind "notes" with note events, or "audio" with a
+  media object. loader = a function that returns such a tuple, called on the first press.
+toolbox_item:
+  group: Doremi Road
+  title: Recording player
+---
+<div class="drr-play">
+  <anvil-component type="Button" name="play_button" prop:text="▶" prop:role='["btn", "drr-go"]'></anvil-component>
+  <canvas class="drr-cv" anvil:dom-node="canvas" aria-hidden="true"></canvas>
+</div>

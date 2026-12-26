@@ -8,9 +8,9 @@ from ... import dr, game, state
 class Results(ResultsTemplate):
     """After a cleared level: stars (they light up one by one), accuracy, score, what was won (XP, ducats, codex
     pages, composer cards, badges, rank, conquest). A codex page or card opens its own dialog. Closes with "next",
-    "again" or "map"; next_key / next_terr / map_terr tell the Play page where to go."""
+    "again", "loop" (the hard bar) or "map"; next_key / next_terr / map_terr tell the Play page where to go."""
 
-    def __init__(self, report=None, key=None, name="", where="", next_text="", back_text="", **properties):
+    def __init__(self, report=None, key=None, name="", where="", next_text="", back_text="", loop_text="", **properties):
         super().__init__(**properties)
         rep = report or {}
         self._rep = rep
@@ -98,6 +98,8 @@ class Results(ResultsTemplate):
         if back_text:
             self.map_button.text = back_text
         self._conq = conq is not None
+        self.loop_button.text = loop_text
+        self.loop_button.visible = bool(loop_text)
 
     @handle("", "show")
     def form_show(self, **event_args):
@@ -137,6 +139,10 @@ class Results(ResultsTemplate):
     @handle("again_button", "click")
     def again_button_click(self, **event_args):
         self._close("again")
+
+    @handle("loop_button", "click")
+    def loop_button_click(self, **event_args):
+        self._close("loop")
 
     @handle("map_button", "click")
     def map_button_click(self, **event_args):

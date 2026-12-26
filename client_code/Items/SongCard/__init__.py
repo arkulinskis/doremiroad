@@ -10,7 +10,8 @@ _now_playing = [None]  # the card whose "Hear it" is playing (one at a time)
 
 class SongCard(SongCardTemplate):
     """A song on the Song Shelf: item = a song from game.S["songs"] (key, title, origin, level, bpm, seq, notes,
-    seconds). Three ways to play it, each a link to #play/song/<key>/<mode> with its own stars, and "Hear it"."""
+    seconds, left). Three ways to play the tune and three with the left hand (right hand, left hand, both), each a link to
+    #play/song/<key>/<mode> with its own stars, "Play together" (#bench/<key>) and "Hear it" with both hands."""
 
     def __init__(self, **properties):
         super().__init__(**properties)
@@ -32,7 +33,9 @@ class SongCard(SongCardTemplate):
             link.classList.toggle("done", n > 0)
             link.setAttribute("aria-label", "%s %s, %s: %s" % (game.SONG_MODE_NAMES[m], s["title"], game.SONG_MODE_SUBS[m],
                                                                "%d of 3 stars" % n if n else "not played yet"))
-        self.card.classes["perfect"] = all(stars[m] == 3 for m in game.SONG_MODES)
+        self.card.classes["perfect"] = all(stars[m] == 3 for m in game.SONG_MODES[:3])
+        self.dom_nodes["duo"].setAttribute("href", router.href("bench", s["key"]))
+        self.dom_nodes["duo"].setAttribute("aria-label", "Two players: " + s["title"])
         self._playing = False
         self.dom_nodes["hear"].setAttribute("aria-label", "Hear how %s goes" % s["title"])
         self.dom_nodes["hear"].addEventListener("click", anvil.js.report_exceptions(self._hear))
@@ -45,7 +48,7 @@ class SongCard(SongCardTemplate):
         other = _now_playing[0]
         if other is not None and other is not self:
             other._reset()
-        secs = dr.preview(self.item["seq"], self.item["bpm"], 16)
+        secs = dr.preview(self.item["seq"], self.item["bpm"], 16, self.item.get("left") or "")
         if secs <= 0:
             return
         self._playing = True

@@ -1,0 +1,33 @@
+<anvil-form layout="Doremi_Road.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="g-page">
+      <anvil-component type="Label" name="title_label" prop:role='["page-title"]' prop:text="Practice diary"></anvil-component>
+      <anvil-component type="Label" name="lede_label" prop:role='["lede"]' prop:text="Record up to a minute, today and again next week, and hear the difference. The keys are kept as notes: exact, and small enough to travel in your weekly link."></anvil-component>
+      <div class="drd-last" anvil:name="last_box">
+        <anvil-component type="Label" name="last_label"></anvil-component>
+        <anvil-component type="Button" name="last_button" prop:text="Use that run" prop:role='["btn", "btn-sm"]'></anvil-component>
+      </div>
+      <anvil-component type="Doremi_Road.Components.Recorder" name="rec"></anvil-component>
+      <div class="drd-keep" anvil:name="keep_box">
+        <label class="ui-field"><span>What is it?</span><anvil-component type="TextBox" name="what_box" prop:placeholder="Ode to Joy, both hands"></anvil-component></label>
+        <label class="ui-field"><span>How did it go? <em>(optional)</em></span><anvil-component type="TextBox" name="text_box" prop:placeholder="Bar 5 works now"></anvil-component></label>
+        <div class="drs-btns">
+          <anvil-component type="Button" name="keep_button" prop:text="Keep it on this device" prop:role='["btn", "btn-primary"]'></anvil-component>
+          <anvil-component type="Button" name="send_button" prop:role='["btn"]'></anvil-component>
+        </div>
+        <anvil-component type="Label" name="keep_label" prop:role='["drl-sub"]'></anvil-component>
+      </div>
+      <section class="drd-sec">
+        <h2 class="sec-h">On this device</h2>
+        <anvil-component type="RepeatingPanel" name="mine_panel" prop:item_template="Doremi_Road.Items.DiaryRow" prop:role='["drl-list"]'></anvil-component>
+        <anvil-component type="Label" name="mine_empty" prop:role='["drl-sub"]' prop:text="No recordings yet. They stay in this browser until you delete them."></anvil-component>
+      </section>
+      <section class="drd-sec" anvil:name="sent_box">
+        <h2 class="sec-h">Sent to your teacher</h2>
+        <anvil-component type="RepeatingPanel" name="sent_panel" prop:item_template="Doremi_Road.Items.DiaryRow" prop:role='["drl-list"]'></anvil-component>
+        <p class="muted small">Up to 6 at a time. Each is deleted after 30 days, or when you delete it or leave the studio.</p>
+      </section>
+      <p class="muted small">Tick "In my weekly link" and that recording travels inside the link you send from <a href="#report">My practice week</a>.</p>
+    </div>
+  </anvil-block>
+</anvil-form>

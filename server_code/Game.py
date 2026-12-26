@@ -32,6 +32,16 @@ LOG_CALL_CAP = 1800      # seconds one log_practice call can add
 LOG_KEYS_PER_DAY = 12
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
+# Hard bars (progress["hard"]): {"<where>": {"r5": "10110"}}. <where> is a song key, "p.<piece key>" or "l.<level key>.<step>";
+# r5 = right hand, bar 5 (l5 = left hand); the text is the last five tries, newest last, 1 = at least one note missed.
+# A bar leaves the list once its last five tries were clean, or when the loop was finished at full speed.
+HARD_WHERE = re.compile(r"^([a-z0-9-]{1,60}|p\.[a-z0-9]{6,20}|l\.[a-z0-9-]{1,60}\.\d{1,2})$")
+HARD_BAR = re.compile(r"^[rl]\d{1,3}$")
+HARD_TRIES = 5
+HARD_MAX = (30, 40)      # places kept, bars kept per place
+PIECE_RE = re.compile(r"^[a-z0-9]{6,20}$")
+PIECES_MAX = 80
+
 
 def _now():
     return dt.datetime.now(dt.timezone.utc)
@@ -112,7 +122,8 @@ def _public_journey(jr):
 def new_progress():
     return {"v": 1, "xp": 0, "ducats": 0, "levels": {}, "codex": [], "cards": {}, "badges": {},
             "stats": {k: 0 for k in STAT_KEYS}, "daily": {"last": None, "streak": 0, "best": 0},
-            "owned": {kind: [C.DEFAULTS[kind]] for kind in C.SHOP}, "equip": dict(C.DEFAULTS), "songs": {}, "log": {}}
+            "owned": {kind: [C.DEFAULTS[kind]] for kind in C.SHOP}, "equip": dict(C.DEFAULTS), "songs": {}, "log": {},
+            "pieces": {}, "hard": {}}
 
 
 def _int(v, lo=0, hi=10 ** 7):
@@ -169,8 +180,70 @@ def normalize(p):
             rec = {m: _int(v.get(m), 0, 3) for m in SG.MODES if _int(v.get(m), 0, 3) > 0}
             if rec:
                 base["songs"][k] = rec
+    pieces = p.get("pieces") if isinstance(p.get("pieces"), dict) else {}
+    for k, v in list(pieces.items())[-PIECES_MAX:]:
+        if isinstance(k, str) and PIECE_RE.match(k) and isinstance(v, dict):
+            stars = {m: _int(v.get(m), 0, 3) for m in SG.MODES if _int(v.get(m), 0, 3) > 0}
+            if stars:
+                base["pieces"][k] = stars
+    base["hard"] = _clean_hard(p.get("hard"))
     base["log"] = _clean_log(p.get("log"))
     return base
+
+
+def _clean_hard(hard):
+    """Only well-formed places and bars; bars whose kept tries were all clean are dropped."""
+    out = {}
+    for k, v in list((hard if isinstance(hard, dict) else {}).items())[-HARD_MAX[0]:]:
+        if not (isinstance(k, str) and HARD_WHERE.match(k) and isinstance(v, dict)):
+            continue
+        bars = {}
+        for b, tries in list(v.items())[-HARD_MAX[1]:]:
+            if isinstance(b, str) and HARD_BAR.match(b) and isinstance(tries, str):
+                t = "".join(c for c in tries if c in "01")[-HARD_TRIES:]
+                if "1" in t:
+                    bars[b] = t
+        if bars:
+            out[k] = bars
+    return out
+
+
+def note_bars(p, where, bars):
+    """Add one run's bars to the hard-bar memory. bars comes from the browser: {"<step>.<hand><bar>": 1 missed / 0 clean}.
+    where(step) names the place. A bar that was never missed isn't stored."""
+    got = {}
+    for k, v in list((bars if isinstance(bars, dict) else {}).items())[:400]:
+        step, _dot, bar = str(k).partition(".")
+        if step.isdigit() and HARD_BAR.match(bar):
+            w = where(int(step))
+            if w and HARD_WHERE.match(w):
+                spot = got.setdefault(w, {})
+                spot[bar] = max(spot.get(bar, 0), 1 if v else 0)
+    for w, bs in got.items():
+        old = p["hard"].pop(w, {})   # popped and put back last: the newest places are the ones kept
+        for b, miss in bs.items():
+            if miss or b in old:
+                old[b] = (old.get(b, "") + str(miss))[-HARD_TRIES:]
+        if old:
+            p["hard"][w] = old
+    p["hard"] = _clean_hard(p["hard"])
+
+
+def hard_bars(p, least=2):
+    """The bars to work on, hardest first: [{"w", "b", "miss", "of"}] (missed `miss` times in the last `of` tries)."""
+    out = []
+    for i, (w, bars) in enumerate(p["hard"].items()):
+        for b, t in bars.items():
+            if t.count("1") >= least:
+                out.append({"w": w, "b": b, "miss": t.count("1"), "of": len(t), "_i": i})
+    out.sort(key=lambda x: (-x["miss"], -x["_i"], x["b"]))
+    for x in out:
+        x.pop("_i")
+    return out
+
+
+def _level_place(key):
+    return lambda step: "l.%s.%d" % (key, step)
 
 
 def _valid_day(k):
@@ -198,7 +271,7 @@ def _clean_log(log):
 def _log(p, today, seconds, run=True, key=None):
     """Add playing time (and a run, and what was cleared) to today's line of the practice log."""
     d = today.isoformat()
-    day = p["log"].get(d) or {"s": 0, "r": 0, "c": []}
+    day: dict = p["log"].get(d) or {"s": 0, "r": 0, "c": []}
     day["s"] = min(LOG_DAY_CAP, day["s"] + int(round(max(0.0, float(seconds)))))
     if run:
         day["r"] = min(500, day["r"] + 1)
@@ -396,7 +469,7 @@ def apply_finish(p, lv, jr, result, today):
     new_codex = [k for k in data.get("codex") or [] if k in C.CODEX_BY_KEY and k not in p["codex"]]
     p["codex"] += new_codex
     # XP and ducats.
-    R = C.REWARDS
+    R: dict = C.REWARDS
     xp_parts, d_parts = [], []
     if first_clear:
         xp_parts.append(("First clear", R["xp_first"] + R["xp_per_item"] * clean["items"]))
@@ -415,6 +488,7 @@ def apply_finish(p, lv, jr, result, today):
     p["stats"]["ducats_earned"] += ducats
     _add_stats(p, clean)
     _log(p, today, min(clean["time"], LOG_RUN_CAP), True, "l:" + key)
+    note_bars(p, _level_place(key), result.get("bars"))
     after = status(p, jr)
     terr = next((t for t in jr if any(l["key"] == key for l in t["levels"])), None)
     report.update(
@@ -449,7 +523,7 @@ def apply_daily(p, jr, today, result):
     d["streak"] = d["streak"] + 1 if d["last"] == yesterday else 1
     d["best"] = max(d["best"], d["streak"])
     d["last"] = today.isoformat()
-    R = C.REWARDS
+    R: dict = C.REWARDS
     ducats = R["daily_ducats"] + R["daily_streak_bonus"] * (min(d["streak"], R["daily_streak_cap"]) - 1)
     xp = R["xp_daily"]
     p["ducats"] += ducats
@@ -471,24 +545,40 @@ def apply_daily(p, jr, today, result):
 
 
 def apply_song(p, key, mode, jr, result, today):
-    """A Song Shelf run (learn / practice / perform). Stars per mode; the first clear of a mode pays song_xp and
-    song_ducats, a replay pays the practice reward. No leaderboard."""
+    """A Song Shelf run (learn, practice, perform, or one hand / both hands). Stars per mode; the first clear of a mode pays
+    song_xp and song_ducats, a replay pays the practice reward. No leaderboard."""
     lv = SG.level(key, mode)
     if lv is None:
         raise GameError("That song isn't on the shelf.")
+    return _apply_tune(p, "songs", key, mode, lv, jr, result, today)
+
+
+def apply_piece(p, key, piece, mode, jr, result, today):
+    """A piece somebody brought (Studio.py checks who may play it). Stars per mode, practice reward only."""
+    lv = piece_level(key, piece, mode)
+    if lv is None:
+        raise GameError("That piece can't be played this way.")
+    return _apply_tune(p, "pieces", key, mode, lv, jr, result, today)
+
+
+def piece_level(key, piece, mode):
+    return SG.build(piece["title"], piece["r"], piece.get("l") or "", int(piece["bpm"]), 2, mode, "piece-" + key)
+
+
+def _apply_tune(p, shelf, key, mode, lv, jr, result, today):
     data = lv["data"]
     acc, clean = _score_run(data, result)
     if acc < data["pass"]:
-        raise GameError("You need %d%% accuracy to clear this song." % data["pass"])
+        raise GameError("You need %d%% accuracy to clear this." % data["pass"])
     stars = min(1, _stars(data, acc)) if clean["speed"] < 1 else _stars(data, acc)
-    rec = dict(p["songs"].get(key) or {})
+    rec = dict(p[shelf].get(key) or {})
     old = rec.get(mode, 0)
     first_clear = old == 0
     rec[mode] = max(old, stars)
-    p["songs"][key] = rec
-    R = C.REWARDS
+    p[shelf][key] = rec
+    R: dict = C.REWARDS
     label = SG.MODE_NAMES[mode]
-    if first_clear:
+    if first_clear and shelf == "songs":
         xp, ducats = R["song_xp"][mode], R["song_ducats"][mode]
         xp_parts, d_parts = [["First clear · " + label, xp]], [["First clear · " + label, ducats]]
     else:
@@ -500,9 +590,11 @@ def apply_song(p, key, mode, jr, result, today):
     p["stats"]["xp_earned"] += xp
     p["stats"]["ducats_earned"] += ducats
     _add_stats(p, clean)
-    _log(p, today, min(clean["time"], LOG_RUN_CAP), True, "s:%s:%s" % (key, mode))
-    report = {"song": key, "mode": mode, "accuracy": acc, "stars": stars, "best_stars": rec[mode],
-              "new_stars": max(0, stars - old), "first_clear": first_clear, "score": clean["score"],
+    _log(p, today, min(clean["time"], LOG_RUN_CAP), True, "%s:%s:%s" % (shelf[0], key, mode))
+    place = key if shelf == "songs" else "p." + key
+    note_bars(p, lambda step: place, result.get("bars"))
+    report = {"song" if shelf == "songs" else "piece": key, "mode": mode, "accuracy": acc, "stars": stars,
+              "best_stars": rec[mode], "new_stars": max(0, stars - old), "first_clear": first_clear, "score": clean["score"],
               "combo": clean["combo"], "xp": xp, "ducats": ducats, "xp_parts": xp_parts, "ducat_parts": d_parts,
               "codex": [], "unlocked": [], "conquered": None, "mastered": None,
               "rank_up": rank_of(p["xp"])["name"] if rank_of(p["xp"])["idx"] > rank_before else None,
@@ -510,11 +602,27 @@ def apply_song(p, key, mode, jr, result, today):
     return p, report
 
 
-def apply_log(p, seconds, kind, today):
-    """Playing time that no finished run reported: failed or quit runs ("run"), Practice Room sessions ("room")."""
+def apply_loop(p, where, bar, held, seconds, today):
+    """A finished loop of one bar: its time counts as practice, and a bar that was held at full speed is no longer hard."""
+    if not (isinstance(where, str) and HARD_WHERE.match(where) and isinstance(bar, str) and HARD_BAR.match(bar)):
+        raise GameError("That bar can't be found any more.")
+    _log(p, today, _num(seconds, 1, LOG_RUN_CAP), True, "b:%s:%s" % (where, bar) if held else None)
+    bars = p["hard"].get(where)
+    was = bool(bars and bar in bars)
+    if held and bars:
+        bars.pop(bar, None)
+        p["hard"] = _clean_hard(p["hard"])
+    return p, {"loop": where, "bar": bar, "held": bool(held), "was_hard": was}
+
+
+def apply_log(p, seconds, kind, where, bars, today):
+    """Playing time that no finished run reported: failed or quit runs ("run"), Practice Room sessions ("room"). A failed run
+    also tells which bars were missed: where is a song key, "p.<piece>" or "l.<level key>"."""
     secs = _num(seconds, 0, LOG_CALL_CAP)
     if secs >= 1:
         _log(p, today, secs, run=(kind == "run"))
+    if isinstance(where, str) and where:
+        note_bars(p, _level_place(where[2:]) if where.startswith("l.") else (lambda step: where), bars)
     return p, {"logged": int(secs)}
 
 
@@ -559,9 +667,20 @@ def is_admin(u):
     return False
 
 
+def public_name(u, fallback="A player"):
+    """What other people may see: the name this person typed. Older versions filled an empty name with the first part of the
+    email address, so a name equal to that isn't shown either."""
+    if u is None:
+        return fallback
+    name = (u["display_name"] or "").strip()
+    mail = (u["email"] or "").split("@")[0][:24].strip()
+    return fallback if not name or name.lower() == mail.lower() else name
+
+
 def _me(u):
-    return {"name": u["display_name"] or (u["email"] or "Player").split("@")[0], "email": u["email"],
-            "is_admin": is_admin(u), "guest": False}
+    """The player's own view: named = others see the typed name on the leaderboards, otherwise "A player"."""
+    name = public_name(u, "")
+    return {"name": name or "Traveller", "named": bool(name), "email": u["email"], "is_admin": is_admin(u), "guest": False}
 
 
 def _load(u):
@@ -601,8 +720,6 @@ def get_state(today=None):
     if u["progress"] is None:
         u["progress"] = p
     u["last_played"] = _now()
-    if not u["display_name"]:
-        u["display_name"] = (u["email"] or "Player").split("@")[0][:24]
     return _ok(p, jr, t, _me(u))
 
 
@@ -648,8 +765,22 @@ def finish_song(key, mode, result, today=None):
 
 
 @anvil.server.callable
-def log_practice(seconds, kind="run", today=None):
-    return _user_action(today, lambda p, jr, t: apply_log(p, seconds, kind, t))
+def log_practice(seconds, kind="run", today=None, where=None, bars=None):
+    return _user_action(today, lambda p, jr, t: apply_log(p, seconds, kind, where, bars, t))
+
+
+@anvil.server.callable
+def finish_loop(where, bar, held, seconds, today=None):
+    return _user_action(today, lambda p, jr, t: apply_loop(p, where, bar, held, seconds, t))
+
+
+@anvil.server.callable
+def finish_piece(key, mode, token, result, today=None):
+    from . import Studio
+    piece = Studio.piece_for(key, token)
+    if piece is None:
+        return {"ok": False, "error": Studio.NO_PIECE}
+    return _user_action(today, lambda p, jr, t: apply_piece(p, key, piece, mode, jr, result, t))
 
 
 @anvil.server.callable
@@ -668,6 +799,8 @@ def set_name(name, today=None):
     name = re.sub(r"\s+", " ", str(name or "")).strip()[:24]
     if len(name) < 2:
         return {"ok": False, "error": "Pick a name with at least 2 letters."}
+    if "@" in name or "://" in name or name.lower() == (u["email"] or "").split("@")[0][:24].lower():
+        return {"ok": False, "error": "Pick a nickname that doesn't show your email address: other players see it."}
     u["display_name"] = name
     return get_state(today)
 
@@ -707,7 +840,7 @@ def _board(level_row, u=None, n=10):
         usr = r["user"]
         if i >= n and usr != u:
             continue  # only the top n and your own row are shown: don't fetch every player's name
-        name = (usr["display_name"] or "Player") if usr is not None else "Player"
+        name = public_name(usr)
         entry = {"rank": i + 1, "name": name, "score": int(r["score"] or 0), "accuracy": r["accuracy"] or 0,
                  "stars": int(r["stars"] or 0), "you": usr == u}
         if i < n:
@@ -765,8 +898,22 @@ def guest_finish_song(progress, key, mode, result, today=None):
 
 
 @anvil.server.callable
-def guest_log_practice(progress, seconds, kind="run", today=None):
-    return _guest(progress, today, lambda p, jr, t: apply_log(p, seconds, kind, t))
+def guest_log_practice(progress, seconds, kind="run", today=None, where=None, bars=None):
+    return _guest(progress, today, lambda p, jr, t: apply_log(p, seconds, kind, where, bars, t))
+
+
+@anvil.server.callable
+def guest_finish_loop(progress, where, bar, held, seconds, today=None):
+    return _guest(progress, today, lambda p, jr, t: apply_loop(p, where, bar, held, seconds, t))
+
+
+@anvil.server.callable
+def guest_finish_piece(progress, key, mode, token, result, today=None):
+    from . import Studio
+    piece = Studio.piece_for(key, token)
+    if piece is None:
+        return {"ok": False, "error": Studio.NO_PIECE}
+    return _guest(progress, today, lambda p, jr, t: apply_piece(p, key, piece, mode, jr, result, t))
 
 
 @anvil.server.callable

@@ -1,0 +1,10 @@
+<anvil-form layout="Doremi_Road.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="g-page">
+      <anvil-component type="Label" name="title_label" prop:role='["page-title"]' prop:text="Two players, one keyboard"></anvil-component>
+      <anvil-component type="Label" name="lede_label" prop:role='["lede"]' prop:text="One of you takes the left side, the other the right. A blue border shows where your side ends, and each side has its own score. It works on a touch screen, a MIDI keyboard, or a computer keyboard (lower row left, upper row right)."></anvil-component>
+      <anvil-component type="RepeatingPanel" name="songs_panel" prop:item_template="Doremi_Road.Items.PickRow" prop:role='["drl-list", "drl-two"]'></anvil-component>
+      <p class="muted small">Nothing about the second player is saved. The minutes count for whoever's road is open.</p>
+    </div>
+  </anvil-block>
+</anvil-form>

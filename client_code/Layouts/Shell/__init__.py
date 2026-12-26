@@ -1,9 +1,10 @@
 import datetime
 
 from anvil import *
+from anvil.js import window
 
 from ._anvil_designer import ShellTemplate
-from ... import dr, game, homework, router, state
+from ... import dr, game, homework, router, state, studio
 
 
 class Shell(ShellTemplate):
@@ -20,7 +21,7 @@ class Shell(ShellTemplate):
 
     def refresh(self, page):
         me = state.me()
-        self.classes.update({"signed-in": bool(me), "signed-out": not me, "no-chrome": page == "play",
+        self.classes.update({"signed-in": bool(me), "signed-out": not me, "no-chrome": page in ("play", "loop") or (page == "bench" and "/" in str(window.location.hash)),
                              "no-header": page == "landing", "is-admin-page": page == "admin"})
         loaded = game.ready()
         dot = loaded and game.can_buy_any()
@@ -30,6 +31,9 @@ class Shell(ShellTemplate):
         if hw is not None:  # a homework link was opened in this browser: its tab, with a dot until it's all done
             items.insert(2, {"page": "hw", "label": "Homework", "short": "Homework", "icon": "list",
                              "on": page == "hw", "dot": bool(hw["open"])})
+        if studio.is_teacher() or studio.joined():
+            mine = "studio" if studio.is_teacher() else "mystudio"
+            items.append({"page": mine, "label": "Studio", "short": "Studio", "icon": "users", "on": page in ("studio", "join", "mystudio"), "dot": False})
         self.nav_panel.items = items
         self.me_box.visible = loaded or bool(me)
         self.guest_box.visible = not me and page not in ("auth",)

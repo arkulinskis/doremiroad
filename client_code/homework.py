@@ -5,7 +5,8 @@ sends back is a link too (#r/<code>, read-only for the teacher).
 
 Codes are compact JSON in base64url (dr.b64e / dr.b64d), so they never contain "/" (router.parse splits on it).
     homework  {"v": 1, "t": teacher name, "n": note, "f": made on, "d": due, "m": minutes a day, "k": days, "x": [tasks]}
-    task      "s:<song>:<learn|practice|perform>" | "l:<level key>" | "d" (Daily Practice): the same keys the log uses
+    task      "s:<song>:<mode>" | "p:<own piece>:<mode>" | "l:<level key>" | "b:<where>:<r|l><bar>" (loop a hard bar) | "d"
+              (Daily Practice): the same keys the log uses. mode = learn, practice, perform, right, left or both
     report    {"v": 1, "e": last day, "m": [7 daily minutes], "r": runs, "c": [cleared keys], "k": streak, "s": stars,
                "t": current territory, "h": {"t", "d", "x": [[task, 0|1]], "g": [minutes, days, days met]}}
 """
@@ -20,7 +21,9 @@ MAX_TASKS = 6
 MINUTES = [0, 5, 10, 15, 20, 30, 45, 60]
 DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-TASK_RE = re.compile(r"^(d|l:[a-z0-9-]{1,60}|s:[a-z0-9-]{1,60}:(learn|practice|perform))$")
+MODES_RE = "(learn|practice|perform|right|left|both)"
+TASK_RE = re.compile(r"^(d|l:[a-z0-9-]{1,60}|s:[a-z0-9-]{1,60}:" + MODES_RE + "|p:[a-z0-9]{6,20}:" + MODES_RE +
+                     r"|b:[a-z0-9.-]{1,75}:[rl]\d{1,3})$")
 DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -68,10 +71,32 @@ def due_text(due, today):
 
 
 # ---------------------------------------------------------------- tasks
+def bar_label(bar):
+    return "bar %s, %s hand" % (bar[1:], "left" if bar[0] == "l" else "right")
+
+
+def place_label(where):
+    """The song, own piece or level a hard bar belongs to."""
+    if where.startswith("p."):
+        return game.piece_title(where[2:])
+    if where.startswith("l."):
+        x = game.find_level(where[2:].rsplit(".", 1)[0])
+        return x["l"]["name"] if x else "A level on the road"
+    s = game.song(where)
+    return s["title"] if s else "A song from the Song Shelf"
+
+
 def task_label(t):
     """(title, what kind) for a task, from the road and the shelf this browser loaded."""
     if t == "d":
         return "Daily Practice", "Today's fresh warm-up (any day counts)"
+    if t.startswith("b:"):
+        _, where, bar = t.split(":")
+        return place_label(where), "Loop · %s, slow to full speed" % bar_label(bar)
+    if t.startswith("p:"):
+        _, key, mode = t.split(":")
+        return game.piece_title(key), "Own piece · %s %s (%s)" % (game.SONG_MODE_ICONS[mode], game.SONG_MODE_NAMES[mode],
+                                                                 game.SONG_MODE_SUBS[mode])
     if t.startswith("s:"):
         _, key, mode = t.split(":")
         s = game.song(key)
@@ -90,6 +115,12 @@ def task_target(t):
     """Where the Play button goes: (args for router.go("play", ...), "") or ([], why it can't open yet)."""
     if t == "d":
         return ["daily"], ""
+    if t.startswith("b:"):
+        _, where, bar = t.split(":")
+        return ["loop", where, bar], ""
+    if t.startswith("p:"):
+        _, key, mode = t.split(":")
+        return ["piece", key, mode], ""
     if t.startswith("s:"):
         _, key, mode = t.split(":")
         return (["song", key, mode], "") if game.song(key) else ([], "That song isn't on this shelf.")
@@ -219,8 +250,8 @@ def week(today):
     return {"end": today, "days": days, "runs": runs, "cleared": cleared, "minutes": int(round(secs / 60.0))}
 
 
-def my_report(today):
-    """The report data for this player (the same shape a #r link carries)."""
+def my_report(today, extra=None):
+    """The report data for this player (the same shape a #r link carries). extra: a recording for the link (diary.py)."""
     S = game.S
     w = week(today)
     cur = game.current_terr()
@@ -228,6 +259,8 @@ def my_report(today):
            "k": int((S["daily"] or {}).get("streak") or 0), "s": int(S["status"]["stars"]),
            "t": cur["name"] if cur else ""}
     s = stored()
+    if extra:
+        out.update(extra)
     if s:
         hw = s["hw"]
         sm = summary(hw)
@@ -247,6 +280,8 @@ def parse_report(code):
         out = {"v": 1, "e": r["e"], "m": m, "r": max(0, int(r.get("r") or 0)),
                "c": [c for c in (r.get("c") or []) if isinstance(c, str) and TASK_RE.match(c)][:24],
                "k": max(0, int(r.get("k") or 0)), "s": max(0, int(r.get("s") or 0)), "t": str(r.get("t") or "")[:60]}
+        if isinstance(r.get("a"), list) and dr.unpack(r["a"]):   # one short recording made of notes (diary.py)
+            out["a"], out["w"] = r["a"], str(r.get("w") or "")[:70]
         h = r.get("h")
         if isinstance(h, dict) and isinstance(h.get("x"), list):
             out["h"] = {"t": str(h.get("t") or "")[:30], "d": h.get("d") if valid_day(h.get("d")) else "",
@@ -263,7 +298,9 @@ def cleared_lines(keys):
     lines = []
     for k in keys:
         title, sub = task_label(k)
-        if k.startswith("s:"):
+        if k.startswith("b:"):
+            lines.append({"icon": "🔁", "text": "%s · %s, held at full speed" % (title, bar_label(k.split(":")[2]))})
+        elif k.startswith(("s:", "p:")):
             mode = k.split(":")[2]
             lines.append({"icon": game.SONG_MODE_ICONS[mode], "text": "%s · %s" % (title, game.SONG_MODE_NAMES[mode])})
         elif k == "d":
