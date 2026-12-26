@@ -173,6 +173,26 @@
     }
     return [events, t];
   }
+  /* Bars of a sequence: [{n, t0, t1, count, toks}]. A short first bar (a pickup) is bar 0 (same as Songs.bar_numbers). */
+  function barsOf(seq) {
+    var t = 0, out = String(seq || '').split('|').map(function (bar) {
+      var toks = bar.split(/\s+/).filter(Boolean), t0 = t, count = 0;
+      toks.forEach(function (k) { var c = k.indexOf(':'), b = c >= 0 ? k.slice(0, c) : k; t += c >= 0 ? Number(k.slice(c + 1)) : 1; if (['r', '_', '-'].indexOf(b) < 0) count++; });
+      return { t0: t0, t1: t, count: count, toks: toks };
+    });
+    var first = out.length > 1 && out[0].t1 - out[0].t0 < out[1].t1 - out[1].t0 - 0.01 ? 0 : 1;
+    out.forEach(function (b, i) { b.n = first + i; });
+    return out;
+  }
+  /* One bar to repeat, with the first note of the next bar to land on. */
+  function sliceBar(seq, n) {
+    var bs = barsOf(seq), i = bs.findIndex(function (b) { return b.n === n; });
+    if (i < 0) return '';
+    var land = '';
+    for (var j = i + 1; j < bs.length && !land; j++) land = bs[j].toks[0] || '';
+    if (/^(r|_|-)(:|$)/.test(land)) land = '';
+    return bs[i].toks.join(' ') + (land ? ' | ' + land.replace(/:.*/, '') : '');
+  }
   function chordOf(item) {
     var s = String(item == null ? '' : item).trim();
     if (s.indexOf('+') >= 0 && parseNote(s.split('+')[0]) != null) {
@@ -231,7 +251,7 @@
     LETTERS: LETTERS, CHORD_TYPES: CHORD_TYPES, CHORD_NAMES: CHORD_NAMES, EAR_CHORDS: EAR_CHORDS, INTERVALS: INTERVALS, SCALES: SCALES,
     spell: spell, parseNote: parseNote, noteLetter: noteLetter, nameOf: nameOf, pcName: pcName, pretty: pretty,
     parseChord: parseChord, parseKey: parseKey, keyName: keyName, keyUsesFlats: keyUsesFlats, parseNumeral: parseNumeral,
-    asciiName: asciiName, scaleNotes: scaleNotes, parseSeq: parseSeq, chordOf: chordOf,
+    asciiName: asciiName, scaleNotes: scaleNotes, parseSeq: parseSeq, barsOf: barsOf, sliceBar: sliceBar, chordOf: chordOf,
     pcs: pcs, sameSet: sameSet, detectChord: detectChord, staffPos: staffPos, mod: mod,
     isBlack: function (m) { return [1, 3, 6, 8, 10].indexOf(mod(m, 12)) >= 0; }
   };

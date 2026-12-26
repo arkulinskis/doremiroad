@@ -292,7 +292,8 @@ REWARDS = {
     "ducats_first": 40, "ducats_star": 15, "ducats_replay": 5, "ducats_replay_star": 2,
     "daily_ducats": 30, "daily_streak_bonus": 10, "daily_streak_cap": 7, "daily_card_chance": 0.35,
     # Song Shelf: the first clear of each mode of a song; a replay pays xp_replay / ducats_replay
-    "song_xp": {"learn": 10, "practice": 15, "perform": 25}, "song_ducats": {"learn": 5, "practice": 8, "perform": 12},
+    "song_xp": {"learn": 10, "practice": 15, "perform": 25, "right": 10, "left": 15, "both": 25},
+    "song_ducats": {"learn": 5, "practice": 8, "perform": 12, "right": 5, "left": 8, "both": 12},
 }
 
 # ---------------------------------------------------------------- badges

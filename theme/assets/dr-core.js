@@ -184,8 +184,11 @@
       oscs.forEach(function (o) { try { o.stop(tt + 0.6); } catch (e) {} });
     } };
   }
+  /* hush: a microphone is listening and nobody wears headphones, so the app itself stays silent (it must not score its own
+     sound). "Hear it" examples still play: DR.Ear stops listening until they are over. */
+  Sound.hush = false;
   Sound.noteOn = function (midi, vel) {
-    if (!Sound.init()) return;
+    if (Sound.hush || !Sound.init()) return;
     if (Sound.voices[midi]) Sound.voices[midi].release();
     Sound.voices[midi] = voice(midi, vel);
     Sound.order.push(midi);
@@ -195,13 +198,18 @@
     var v = Sound.voices[midi];
     if (v) { v.release(); delete Sound.voices[midi]; }
   };
+  // One note at an exact time on the audio clock (the other hand, a recording). Returns the voice (release()).
+  Sound.at = function (midi, vel, when, dur) {
+    if (Sound.hush || !Sound.init()) return null;
+    var v = voice(midi, vel, when); v.release(when + Math.max(0.1, dur)); return v;
+  };
   /* Hear a melody in its rhythm (the Song Shelf's "Hear it"): a rush sequence at a tempo. One preview at a time;
      Sound.stopPreview() cuts it. Returns the length in seconds. */
-  Sound.preview = function (seq, bpm, maxBeats) {
+  Sound.preview = function (seq, bpm, maxBeats, left) {
     Sound.stopPreview();
     if (!Sound.init() || !DR.Music) return 0;
-    var p = DR.Music.parseSeq(seq), spb = 60 / (bpm || 90), t0 = Sound.ctx.currentTime + 0.08, end = 0, vs = [];
-    (p ? p[0] : []).forEach(function (e) {
+    var p = DR.Music.parseSeq(seq), q = left ? DR.Music.parseSeq(left) : null, spb = 60 / (bpm || 90), t0 = Sound.ctx.currentTime + 0.08, end = 0, vs = [];
+    (p ? p[0] : []).concat(q ? q[0] : []).forEach(function (e) {
       if (maxBeats && e.t >= maxBeats) return;
       e.notes.forEach(function (m) {
         var at = t0 + e.t * spb, v = voice(m, 0.7, at);
@@ -220,6 +228,7 @@
   Sound.play = function (items, opts) {
     if (!Sound.init()) return 0;
     opts = opts || {};
+    if (DR.Ear) DR.Ear.deafFor(items.length * (opts.gap || 0.55) + 0.7);
     var gap = opts.gap || 0.55, dur = opts.dur || gap * 0.95, t = Sound.ctx.currentTime + 0.05;
     items.forEach(function (it, i) {
       var group = Array.isArray(it) ? it : [it];
@@ -272,11 +281,11 @@
     page: function (t) { noise(t, 0.18, 0.05, 2500, 'bandpass'); }
   };
   Sound.sfx = function (name, at) {
-    if (!DR.settings.sfx || !Sound.init() || !SFX[name]) return;
+    if (Sound.hush || !DR.settings.sfx || !Sound.init() || !SFX[name]) return;
     try { SFX[name](at || Sound.ctx.currentTime + 0.005); } catch (e) {}
   };
-  Sound.click = function (at) { if (Sound.init()) try { SFX.tick(at); } catch (e) {} };
-  Sound.clickSoft = function (at) { if (Sound.init()) try { SFX.tock(at); } catch (e) {} };
+  Sound.click = function (at) { if (!Sound.hush && Sound.init()) try { SFX.tick(at); } catch (e) {} };
+  Sound.clickSoft = function (at) { if (!Sound.hush && Sound.init()) try { SFX.tock(at); } catch (e) {} };
 
   /* Ambience: slow, quiet piano arpeggios over a four-chord loop, for the map and menus. */
   var AMB = [[48, 55, 64, 67, 72], [45, 52, 60, 64, 69], [41, 48, 57, 60, 65], [43, 50, 59, 62, 67]];
@@ -305,7 +314,7 @@
   };
 
   /* ---------- Input: MIDI keyboards, the computer keyboard and on-screen keys, as one stream ----------
-     DR.Input.on(fn) → off(). fn('on'|'off', midi, velocity, source). Sources: 'midi', 'keys', 'mouse'.
+     DR.Input.on(fn) → off(). fn('on'|'off', midi, velocity, source). Sources: 'midi', 'keys', 'mouse', 'mic' (DR.Ear).
      The computer keyboard only plays while something has called DR.Input.capture(true). */
   var Input = DR.Input = { subs: [], held: {}, base: 48, captured: 0, last: null,
     midi: { status: navigator.requestMIDIAccess ? 'off' : 'unsupported', inputs: [], access: null } };
@@ -331,7 +340,7 @@
     if (Input.held[midi]) Input.noteOff(midi, Input.held[midi]);
     Input.held[midi] = src || 'mouse';
     Input.last = src;
-    if (src === 'midi' ? DR.settings.midiSound : DR.settings.keySound) Sound.noteOn(midi, vel);
+    if (src !== 'mic' && (src === 'midi' ? DR.settings.midiSound : DR.settings.keySound)) Sound.noteOn(midi, vel);
     emitIn('on', midi, vel == null ? 0.75 : vel, src);
   };
   Input.noteOff = function (midi, src) {
@@ -346,7 +355,21 @@
     Input.base = Math.max(24, Math.min(84, b));
     emitIn('base', Input.base, 0, 'keys');
   };
+  /* Two hands or two players: the lower row of letters plays from split.lo, the upper row from split.hi (both a C). */
+  Input.split = null; Input.codes = {};
+  Input.setSplit = function (sp) { Input.releaseAll(); Input.split = sp || null; emitIn('base', Input.base, 0, 'keys'); };
+  function midiFor(code) {
+    var s = Input.KEYMAP[code], up = /^(Key[QWERTYUIOP]|Digit|Bracket|Equal)/.test(code);
+    if (s == null) return null;
+    return Input.split ? (up ? Input.split.hi + s - 12 : Input.split.lo + s) : Input.base + s;
+  }
   Input.keyFor = function (midi) {
+    if (Input.split) {
+      var low = midi < Input.split.at, d = midi - (low ? Input.split.lo : Input.split.hi);
+      if (d < 0 || d > (low ? 16 : 19)) return null;
+      if (!low) return Input.LABELS[d + 12] || null;
+      return d < 12 ? Input.LABELS[d] : [',', 'L', '.', ';', '/'][d - 12];
+    }
     var s = midi - Input.base;
     return s >= 0 && Input.LABELS[s] != null ? Input.LABELS[s] : null;
   };
@@ -356,17 +379,19 @@
   }
   window.addEventListener('keydown', function (e) {
     if (!Input.captured || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (Input.split && (e.code === 'ArrowUp' || e.code === 'ArrowDown')) return;
     if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { e.preventDefault(); Input.releaseAll(); Input.setBase(Input.base + (e.code === 'ArrowUp' ? 12 : -12)); return; }
-    var s = Input.KEYMAP[e.code];
-    if (s == null) return;
+    var m = midiFor(e.code);
+    if (m == null) return;
     e.preventDefault();
     if (e.repeat) return;
-    Input.noteOn(Input.base + s, 0.75, 'keys');
+    Input.codes[e.code] = m;
+    Input.noteOn(m, 0.75, 'keys');
   });
   window.addEventListener('keyup', function (e) {
-    var s = Input.KEYMAP[e.code];
-    if (s == null) return;
-    var m = Input.base + s;
+    var m = Input.codes[e.code];
+    if (m == null) return;
+    delete Input.codes[e.code];
     if (Input.held[m] === 'keys') Input.noteOff(m, 'keys');
   });
   window.addEventListener('blur', function () { Input.releaseAll(); });

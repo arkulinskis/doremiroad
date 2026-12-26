@@ -1,5 +1,54 @@
 allow_embedding: false
 db_schema:
+  app_settings:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: key
+      type: string
+    - admin_ui: {order: 1, width: 200}
+      name: value
+      type: simpleObject
+    indexes: []
+    server: full
+    title: App settings
+  lifetime_purchases:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: user
+      target: users
+      type: link_single
+    - admin_ui: {order: 1, width: 220}
+      name: email
+      type: string
+    - admin_ui: {order: 2, width: 110}
+      name: status
+      type: string
+    - admin_ui: {order: 3, width: 90}
+      name: amount
+      type: number
+    - admin_ui: {order: 4, width: 70}
+      name: currency
+      type: string
+    - admin_ui: {order: 5, width: 200}
+      name: session
+      type: string
+    - admin_ui: {order: 6, width: 200}
+      name: payment_intent
+      type: string
+    - admin_ui: {order: 7, width: 180}
+      name: created
+      type: datetime
+    - admin_ui: {order: 8, width: 180}
+      name: updated
+      type: datetime
+    - admin_ui: {order: 9, width: 220}
+      name: note
+      type: string
+    indexes: []
+    server: full
+    title: Lifetime purchases
   error_log:
     client: none
     columns:
@@ -197,6 +246,8 @@ metadata:
 name: Doremi Road
 native_deps:
   head_html: |
+    <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
+    <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
     <script src="_/theme/legal-kit.js?v=0d152001cc"></script>
 
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/doremiroad.json and run seo.py, not here) -->
@@ -261,10 +312,10 @@ native_deps:
     <!-- Engines (JavaScript, drawn by the Python Forms through client_code/dr.py): background music, the DR core
          (sound + MIDI/keys/touch input), music theory, the art (map, crests, staves), the level engine, page helpers -->
     <script src="_/theme/ark-music.js?v=4ee0f1e082"></script>
-    <script src="_/theme/dr-core.js?v=4ea55449c1"></script>
-    <script src="_/theme/dr-music.js?v=9a7a4c982e"></script>
+    <script src="_/theme/dr-core.js?v=bb3956a47e"></script>
+    <script src="_/theme/dr-music.js?v=2bf8695d00"></script>
     <script src="_/theme/dr-art.js?v=494938195c"></script>
-    <script src="_/theme/dr-engine.js?v=3d3c16b2a1"></script>
+    <script src="_/theme/dr-engine.js?v=6cdd45b68a"></script>
     <script src="_/theme/dr-ui.js?v=196a0ecb3c"></script>
 package_name: Doremi_Road
 runtime_options:

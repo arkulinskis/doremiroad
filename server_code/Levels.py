@@ -15,7 +15,9 @@
 #                clef: "treble"|"bass", exact: play the exact octave (default: any octave counts)
 #   chords       chords: ["C", "Am", "G7", "E4+G4+C5"], labels (optional), hint: light up the keys, exact
 #   progression  key: "C", numerals: ["I", "V", "vi", "IV"], hint, names: show chord names under the numerals
-#   rush         bpm, seq: "C4 D4 E4:2 | {Am}:4" (see Music.parse_seq), hint: names on the falling notes, exact
+#   rush         bpm, seq: "C4 D4 E4:2 | {Am}:4" (see Music.parse_seq), hint: names on the falling notes, exact;
+#                songs only: lh (a second, scored line for the left hand), split (MIDI note where the right side starts),
+#                back (a line the app plays, not scored), hand: "r" | "l" (whose line seq is)
 #   ear          mode: "note" (play what you hear) | "chord" | "interval" (pick the answer), pool, count
 #   quiz         q, options, answer (index), explain
 import datetime as dt
@@ -83,8 +85,8 @@ MARY = "E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2 | E4 D4 C4 D4 | E4 E4
 ODE = ("E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4:1.5 D4:0.5 D4:2 | "
        "E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4:1.5 C4:0.5 C4:2")
 TWINKLE_F = "F4 F4 C5 C5 | D5 D5 C5:2 | Bb4 Bb4 A4 A4 | G4 G4 F4:2"
-ELISE = ("E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 | A4:1.5 r:0.5 C4:0.5 E4:0.5 A4:0.5 | "
-         "B4:1.5 r:0.5 E4:0.5 G#4:0.5 B4:0.5 | C5:2")
+ELISE = ("E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 | A4 r:0.5 C4:0.5 E4:0.5 A4:0.5 | "
+         "B4 r:0.5 E4:0.5 G#4:0.5 B4:0.5 | C5:2")
 GRACE = "G3 | C4:2 E4:0.5 C4:0.5 | E4:2 D4 | C4:2 A3 | G3:2 G3 | C4:2 E4:0.5 C4:0.5 | E4:2 D4 | G4:3"
 GREENSLEEVES = ("A4 | C5:2 D5 | E5:1.5 F5:0.5 E5 | D5:2 B4 | G4:1.5 A4:0.5 B4 | C5:2 A4 | "
                 "A4:1.5 G#4:0.5 A4 | B4:2 G#4 | E4:2")
@@ -472,8 +474,8 @@ def _step_items(s):
     if t == "progression":
         return len(s.get("numerals") or []), "chords"
     if t == "rush":
-        parsed = M.parse_seq(s.get("seq"))
-        return (len(parsed[0]) if parsed else 0), "rush"
+        parsed, left = M.parse_seq(s.get("seq")), M.parse_seq(s.get("lh"))   # lh: a scored left hand (Songs.py)
+        return (len(parsed[0]) if parsed else 0) + (len(left[0]) if left else 0), "rush"
     if t == "ear":
         return _int(s.get("count"), 1, 12), "ear"
     if t == "quiz":
@@ -502,8 +504,8 @@ def totals(data):
         if kind:
             out[kind] += n
         if kind == "rush":
-            parsed = M.parse_seq(s.get("seq"))
-            for e in (parsed[0] if parsed else []):
+            parsed, left = M.parse_seq(s.get("seq")), M.parse_seq(s.get("lh"))
+            for e in (parsed[0] if parsed else []) + (left[0] if left else []):
                 out["rush_chords" if len(e["notes"]) > 1 else "rush_notes"] += 1
     return out
 

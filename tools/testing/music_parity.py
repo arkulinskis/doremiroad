@@ -1,4 +1,4 @@
-"""lib/music.js and server_code/Music.py must agree. Runs both on the same inputs and compares.
+"""theme/assets/dr-music.js and server_code/Music.py must agree. Runs both on the same inputs and compares.
 
     python -I tools/testing/music_parity.py      # prints PARITY OK at the end
 """
@@ -66,7 +66,7 @@ process.stdout.write(JSON.stringify(out));
 
 def main():
     inputs = {"NOTES": NOTES, "CHORDS": CHORDS, "KEYS": KEYS, "NUMERALS": NUMERALS, "SEQS": SEQS, "SCALES": SCALES}
-    r = subprocess.run(["node", "-e", JS, str(PROJECT / "lib" / "music.js"), json.dumps(inputs)], capture_output=True,
+    r = subprocess.run(["node", "-e", JS, str(PROJECT / "theme" / "assets" / "dr-music.js"), json.dumps(inputs)], capture_output=True,
                        text=True, encoding="utf-8")
     if r.returncode != 0:
         print("FAIL node: " + r.stderr.strip()[-500:])
