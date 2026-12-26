@@ -1332,3 +1332,5 @@ section > .drs-btns, .drs-below .ui-btn { margin-top: 10px; }
   .drn-row { flex-direction: column; align-items: flex-start; padding: 8px 10px; }
   .drn-list button { min-height: 40px; }
 }
+/* the castle can reach behind this button in a low window: keep it solid */
+.g-title .anvil-role-btn-song > .anvil-btn { background: #0c1124; }
