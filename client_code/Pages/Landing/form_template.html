@@ -14,6 +14,9 @@
             <anvil-component type="Button" name="signout_button" prop:text="Sign out" prop:role='["btn", "btn-lg"]'></anvil-component>
           </div>
           <anvil-component type="Link" name="hw_link" prop:role='["pill-link"]'></anvil-component>
+        </div>
+      </section>
+      <div class="drn-under">
           <div class="g-inputs">
             <anvil-component type="Label" name="midi_pill" prop:role='["pill", "pill-glass"]'></anvil-component>
             <anvil-component type="Button" name="midi_button" prop:text="🎹 Connect a MIDI keyboard" prop:role='["pill-btn"]'></anvil-component>
@@ -23,16 +26,16 @@
             </span>
             <anvil-component type="Label" name="tap_pill" prop:role='["pill", "pill-glass"]' prop:text="👆 or tap the on-screen piano"></anvil-component>
           </div>
-        </div>
         <nav class="g-foot" aria-label="More">
           <a href="#watch" anvil:on-dom:click="self.jump_click" data-to="watch">▶ Watch the trailer</a>
           <a href="#how" anvil:on-dom:click="self.jump_click" data-to="how">How to play</a>
           <a href="#auth/signup" anvil:name="signup_link">Create an account</a>
-          <a href="#teacher">Piano teacher? Send homework in one link</a>
+          <a href="#studio">For piano teachers: the studio</a>
+          <a href="#teacher">Send homework in one link</a>
           <a href="https://prepsto.com/#f/97wdde4" target="_blank" rel="noopener" data-prepsto-open>Submit feedback</a>
           <button type="button" data-lk-open="overview">Privacy &amp; Terms</button>
         </nav>
-      </section>
+      </div>
 
       <section class="lp-section lp-how" id="how">
         <div class="ui-wrap ui-narrow">
@@ -43,10 +46,13 @@
             <li><b>Play with anything.</b> The on-screen piano (on a tablet or phone, tap the keys and use several fingers for chords; in the Practice Room, ◀ ▶ change the octave), a MIDI keyboard (Chrome or Edge), your computer keyboard (<span class="kbd">Z</span>–<span class="kbd">M</span> and <span class="kbd">Q</span>–<span class="kbd">U</span> are two octaves, black keys on the row above, <span class="kbd">↑</span> <span class="kbd">↓</span> shift octave) or the mouse.</li>
             <li><b>Challenges.</b> Lessons teach; note and chord steps check you can find things; progressions use Roman numerals; rushes drop notes onto the keys in time; ear training asks what you hear; quizzes test the theory.</li>
             <li><b>Stars.</b> 60% accuracy clears a level, 80% earns two stars, 95% three. Three stars on some levels earn composer cards.</li>
+            <li><b>Hands and hard bars.</b> Every song has a left hand: play one hand while the app plays the other, then both. A bar that keeps going wrong gets its own loop: slow first, faster only when it is clean.</li>
+            <li><b>Your real piano.</b> <a href="#mic">Let the app listen</a> through the microphone (single notes), or connect a MIDI cable for chords.</li>
+            <li><b>More ways to practise.</b> <a href="#piece/new">Bring your own piece</a>, sit down <a href="#bench">two at one keyboard</a>, play <a href="#feel">by feel</a>, or keep a <a href="#diary">practice diary</a>.</li>
             <li><b>Collect.</b> Codex pages, 20 composer cards, territory crests, 34 badges, ranks from Novice to Legend, and keyboards, note trails and banners from the shop, paid in ducats.</li>
             <li><b>Practise daily.</b> A fresh Daily Practice every day; keep a streak for bigger rewards. The Practice Room names any chord you play.</li>
             <li><b>Too fast?</b> Any rush level can run at 75% or 50% speed: it still clears the level (with one star). Bluetooth speakers or a TV lagging? Settings, then Timing, then Calibrate.</li>
-            <li><b>Teachers.</b> <a href="#teacher">Make a homework link</a>: pick songs and levels, a weekly goal and a due date. The checklist ticks itself as your student plays, and they send their week back as a link. No accounts, nothing about students saved on our server.</li>
+            <li><b>Teachers.</b> <a href="#teacher">Make a homework link</a>: pick songs and levels, a weekly goal and a due date. The checklist ticks itself as your student plays, and they send their week back as a link. With more students, <a href="#studio">open a studio</a>: minutes, hard bars and what to give next on one screen, and a private <a href="#recital">recital page</a> for the families.</li>
           </ul>
           <div class="lp-cta">
             <a class="ui-btn primary lg" href="#map">Open the map</a>

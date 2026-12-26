@@ -28,6 +28,7 @@ class StudentRow(StudentRowTemplate):
             self.hard_sub.text = "missed in %d of the last %d tries%s" % (h["miss"], h["of"], " · %d more" % (len(hard) - 1) if len(hard) > 1 else "")
         else:
             self.hard_label.text = "No hard bars"
+            self.hard_label.role = ["drs-hardtxt", "drs-calm"]
             self.hard_sub.text = "none missed twice or more"
         ideas = s["next"]
         self._idea = ideas[0] if ideas else None

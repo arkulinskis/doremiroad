@@ -435,6 +435,7 @@ native_deps:
   head_html: |
     <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
     <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
+    <script defer src="_/theme/dr-road.js"></script>
     <script src="_/theme/legal-kit.js?v=0d152001cc"></script>
 
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/doremiroad.json and run seo.py, not here) -->
@@ -494,15 +495,15 @@ native_deps:
     <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads until it is opened. Codes: APP_MAKER/prepsto-links.json -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="97wdde4" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=8f508d76cd">
-    <link rel="stylesheet" href="_/theme/app.css?v=12977ae317">
+    <link rel="stylesheet" href="_/theme/app.css?v=e628c02c5c">
     <script src="_/theme/app-kit.js?v=6ece07d012"></script>
     <!-- Engines (JavaScript, drawn by the Python Forms through client_code/dr.py): background music, the DR core
          (sound + MIDI/keys/touch input), music theory, the art (map, crests, staves), the level engine, page helpers -->
     <script src="_/theme/ark-music.js?v=4ee0f1e082"></script>
     <script src="_/theme/dr-core.js?v=bb3956a47e"></script>
     <script src="_/theme/dr-music.js?v=2bf8695d00"></script>
-    <script src="_/theme/dr-art.js?v=494938195c"></script>
-    <script src="_/theme/dr-engine.js?v=39bd347d8e"></script>
+    <script src="_/theme/dr-art.js?v=2a6e0dba86"></script>
+    <script src="_/theme/dr-engine.js?v=90d1ff6499"></script>
     <script src="_/theme/dr-ui.js?v=196a0ecb3c"></script>
     <script src="_/theme/dr-ear.js"></script>
     <script src="_/theme/dr-piece.js"></script>

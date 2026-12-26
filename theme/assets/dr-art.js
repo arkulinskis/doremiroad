@@ -25,7 +25,7 @@
     }
     return d + 'Z';
   }
-  function blob(cx, cy, r, key, wobble) {
+  function blobPoints(cx, cy, r, key, wobble) {
     var R = rng('blob:' + key), pts = [], n = 16;
     var phase = R() * Math.PI * 2;
     for (var i = 0; i < n; i++) {
@@ -33,7 +33,17 @@
       var rr = r * (0.8 + (wobble || 0.32) * (R() - 0.35)) * (1 + 0.1 * Math.sin(a * 3 + phase));
       pts.push([cx + Math.cos(a) * rr * 1.18, cy + Math.sin(a) * rr * 0.92]);
     }
-    return smoothPath(pts);
+    return pts;
+  }
+  function blob(cx, cy, r, key, wobble) { return smoothPath(blobPoints(cx, cy, r, key, wobble)); }
+  /* The same coast as points around 0,0 (for the 3D map): the closed Catmull-Rom curve, sampled. */
+  function outline(r, key) {
+    var p = blobPoints(0, 0, r, key), n = p.length, out = [];
+    for (var i = 0; i < n; i++) for (var s = 0; s < 6; s++) {
+      var a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n], d = p[(i + 2) % n], t = s / 6;
+      out.push([0, 1].map(function (k) { return 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); }));
+    }
+    return out;
   }
 
   /* ---------- the knowledge map ----------
@@ -300,6 +310,6 @@
     return { stop: function () { alive = false; } };
   }
 
-  DR.Art = { map: mapSVG, staff: staff, crest: crest, medallion: medallion, titleScene: titleScene, rng: rng, mix: mix,
+  DR.Art = { map: mapSVG, outline: outline, staff: staff, crest: crest, medallion: medallion, titleScene: titleScene, rng: rng, mix: mix,
     STEP_ICONS: STEP_ICONS, STEP_NAMES: STEP_NAMES, RARITY_COL: RARITY_COL };
 })();

@@ -12,4 +12,10 @@ toolbox_item:
   group: Doremi Road
   title: Knowledge map
 ---
-<div class="m-mapbox"><div class="m-mapbox-in" anvil:dom-node="host" anvil:on-dom:click="self.host_click" anvil:on-dom:keydown="self.host_key"></div></div>
+<div class="m-mapbox drn-map" anvil:dom-node="root">
+  <div class="drn-stage" anvil:dom-node="stage"><div class="m-mapbox-in nd-still" anvil:dom-node="flat" anvil:on-dom:click="self.host_click" anvil:on-dom:keydown="self.host_key"></div></div>
+  <div class="drn-row">
+    <div class="drn-list" anvil:dom-node="list" role="group" aria-label="Territories" anvil:on-dom:click="self.host_click"></div>
+    <anvil-component type="Button" name="view_button" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+  </div>
+</div>

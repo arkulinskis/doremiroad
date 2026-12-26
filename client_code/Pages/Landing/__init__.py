@@ -11,9 +11,14 @@ YT_VIDEO = "RXNcbqR-jRs"
 YT_HOWTO = "a77-_GG8hXY"
 
 
+# The very short tune of the title screen: (title, notes, one word or syllable per note). Both are in the public domain.
+JINGLE = ("Jingle Bells", [64, 64, 64, 64, 64, 64, 64, 67, 60, 62, 64], ["Jin-", "gle", "bells", "jin-", "gle", "bells", "jin-", "gle", "all", "the", "way"])
+ODE = ("Ode to Joy", [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62], [])
+
+
 class Landing(LandingTemplate):
-    """The title screen ("" and #landing; Persuade): the night road (Components/TitleScene), Begin / Continue, how you
-    can play (MIDI, keys, touch), then the Watch section (the YouTube video) and How to play."""
+    """The title screen ("" and #landing; Persuade): a 3D keyboard whose notes build the road (Components/TitleScene),
+    Begin / Continue, how you can play (MIDI, keys, touch), then the Watch section (the YouTube video) and How to play."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
@@ -40,6 +45,7 @@ class Landing(LandingTemplate):
             self.hw_link.text = "📋 Homework from %s" % homework.teacher_name(hw["hw"])
             self.hw_link.url = "#hw"
             state.set_attr(self.hw_link, "target", None)
+        self.scene.play_tune(*(JINGLE if self._xmas else ODE))
         self._midi()
 
     def _midi(self):
@@ -68,6 +74,12 @@ class Landing(LandingTemplate):
             self._off()
             self._off = None
         self.scene.stop()
+
+    @handle("scene", "played")
+    def scene_played(self, **event_args):
+        """The road stands: the same button now says where it leads."""
+        dr.sfx("unlock")
+        self.begin_button.text = "Walk on to the map"
 
     @handle("begin_button", "click")
     def begin_button_click(self, **event_args):

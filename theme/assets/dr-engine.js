@@ -581,7 +581,7 @@
 
     /* ----- rush: notes fall to the keys, in time ----- */
     function runRush(st) {
-      var parsed = M.parseSeq(st.seq) || [[], 0], bpm = st.bpm || 90, spb = 60 / bpm, lead = 4 * spb, exact = !!st.exact, left = M.parseSeq(st.lh), main = st.hand || 'r';
+      var parsed = M.parseSeq(st.seq) || [[], 0], bpm = st.bpm || 90, spb = 60 / bpm, lead = 4 * spb, exact = !!st.exact, left = st.lh ? M.parseSeq(st.lh) : null, main = st.hand || 'r';
       var split = left ? st.split || 60 : null, backing = [], voices = [], bi = 0;
       var trail = TRAILS[o.trail] || TRAILS.lantern;
       function barAt(seq) { var bs = M.barsOf(seq), one = bs.length < 2; return function (t) { if (one) return null; for (var i = bs.length - 1; i >= 0; i--) if (bs[i].t0 <= t + 0.001 && bs[i].count) return bs[i].n; return null; }; }
@@ -599,7 +599,7 @@
       var sides = left ? { at: split, lo: [], hi: [] } : null;
       if (left) evs.forEach(function (e) { var s = e.who === 'l' ? 'lo' : 'hi'; sides[s] = sides[s].concat(e.notes); });
       setRange(all, /b\d/.test((st.seq || '') + (st.lh || '')), sides);
-      if (loop) $('.st-kind').insertAdjacentHTML('beforeend', loopLine());
+      if (loop) $('.st-prompt').innerHTML = loopLine();
       body.innerHTML = '<div class="rush"><canvas></canvas><div class="rush-meter"><i></i></div><div class="rush-combo"></div><div class="rush-judge"></div><div class="rush-count"></div></div>';
       var cv = body.querySelector('canvas'), ctx = cv.getContext('2d'), $m = body.querySelector('.rush-meter i'), $j = body.querySelector('.rush-judge'),
         $n = body.querySelector('.rush-count'), $cb = body.querySelector('.rush-combo');
@@ -746,7 +746,7 @@
         r = Math.min(r, w / 2, h / 2);
         c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
       }
-      function loop() {
+      function rushFrame() {
         if (!alive) return;
         var t = now();
         if (pausedAt == null) {
@@ -773,9 +773,9 @@
           if (evs.every(function (e) { return e.done; }) && t > lastEnd + 0.4) { alive = false; kb.unmark('lane'); stepDone(); return; }
         }
         draw(t);
-        requestAnimationFrame(loop);
+        requestAnimationFrame(rushFrame);
       }
-      requestAnimationFrame(loop);
+      requestAnimationFrame(rushFrame);
       return {
         on: function (m, src) { if (pausedAt == null) press(m, null, src); },
         pause: function () { if (pausedAt == null) pausedAt = raw(); voices.forEach(function (v) { v.release(); }); voices = []; },

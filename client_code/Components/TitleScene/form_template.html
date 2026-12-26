@@ -1,8 +1,11 @@
 ---
 custom_component: true
-help_text: The animated night road behind the title screen (DR.Art.titleScene on a canvas). Starts when shown, stops when hidden.
+events:
+- description: The short tune was played to its end
+  name: played
+help_text: The title screen in 3D, a keyboard whose notes build the road (dr-road.js). Call play_tune before it is shown.
 toolbox_item:
   group: Doremi Road
   title: Title scene
 ---
-<div class="g-title-scene"><canvas anvil:dom-node="canvas" aria-hidden="true"></canvas></div>
+<div class="g-title-scene" anvil:dom-node="host"></div>
