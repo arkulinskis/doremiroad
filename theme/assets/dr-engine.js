@@ -63,7 +63,7 @@
     '.st-banner { position: absolute; left: 50%; top: 40%; transform: translate(-50%,-50%); background: rgba(10,13,26,.92); border: 1px solid var(--dr-gold); border-radius: 14px; padding: 16px 28px; text-align: center; z-index: 20; animation: drPop .25s; box-shadow: 0 10px 40px rgba(0,0,0,.5); }',
     '.st-banner b { display: block; font: 600 24px var(--dr-title); color: var(--dr-gold); } .st-banner span { color: var(--dr-ink-2); font-size: 14px; }',
     /* note & chord steps */
-    '.nt-big { font: 600 64px var(--dr-title); line-height: 1; color: var(--dr-ink); text-shadow: 0 0 30px rgba(226,178,90,.25); min-height: 64px; }',
+    '.nt-big { font: 600 64px var(--dr-title); line-height: 1; color: var(--dr-ink); text-shadow: 0 0 30px rgba(226,178,90,.25); min-height: 64px; text-align: center; }',
     '.nt-big small { display: block; font: 500 15px var(--dr-font); color: var(--dr-ink-2); margin-top: 8px; letter-spacing: .2px; }',
     '.nt-label { font: 500 italic 26px var(--dr-title); color: var(--dr-gold); text-align: center; }',
     '.nt-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: 760px; }',
@@ -310,7 +310,7 @@
       var mi = DR.Input.midi, touch = DR.touchUI();
       $('.v-input').innerHTML = DR.Ear && DR.Ear.on ? '🎙️ <b>Listening to your piano</b>' + (DR.Sound.hush ? ' · the app stays silent' : ' · keep your headphones on') : mi.status === 'on' ? '🎹 <b>' + esc(mi.inputs[0]) + '</b>' : touch ? '👆 <b>Tap the keys</b> · several fingers at once for chords' : '⌨️ Computer keyboard or click the keys';
       var b = DR.Input.base;
-      $('.v-keys').innerHTML = mi.status === 'on' || touch || (DR.Ear && DR.Ear.on) ? '' : DR.Input.split ? 'Left side: the row <b>Z</b> to <b>/</b> · Right side: the row <b>Q</b> to <b>P</b>' : '<b>Z</b>–<b>M</b> = ' + M.nameOf(b) + ' octave · <b>Q</b>–<b>U</b> = ' + M.nameOf(b + 12) + ' octave · <b>↑ ↓</b> shift octave';
+      $('.v-keys').innerHTML = mi.status === 'on' || touch || (DR.Ear && DR.Ear.on) ? '' : DR.Input.split ? 'Left side: the row <b>Z</b> to <b>/</b> · Right side: the row <b>Q</b> to <b>]</b>' : '<b>Z</b>–<b>M</b> = ' + M.nameOf(b) + ' octave · <b>Q</b>–<b>U</b> = ' + M.nameOf(b + 12) + ' octave · <b>↑ ↓</b> shift octave';
     }
     info();
     function stats() {

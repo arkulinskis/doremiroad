@@ -41,7 +41,7 @@ class MyStudio(MyStudioTemplate):
                 self.code_field.visible, self._code = True, ""
                 self.error_label.text = (p or {}).get("error") or "The studio couldn't be looked up. Check your connection."
                 self.error_label.visible = True
-        self.title_label.text = "Join the studio of %s" % name if name else "Join a teacher's studio"
+        self.title_label.text = "Join %s" % name if name else "Join a teacher's studio"
         self.lede_label.text = "Your teacher sees how your practice goes, and homework lands here by itself. No account needed."
         w = homework.week(dr.today())
         hard = game.hard_bars(2)

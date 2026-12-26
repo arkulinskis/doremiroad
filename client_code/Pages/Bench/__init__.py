@@ -14,7 +14,7 @@ class Bench(BenchTemplate):
             self.lede_label.text = "The songs didn't load. Check your connection and open this page again."
             return
         songs = sorted(game.S["songs"]["songs"], key=lambda s: (s["level"], s["title"]))
-        self.songs_panel.items = [{"icon": "👥", "title": s["title"], "sub": "%s · %d:%02d" % (["Easy", "Medium", "Harder"][s["level"] - 1], *divmod(int(s["seconds"] / 0.7), 60)),
+        self.songs_panel.items = [{"icon": "🤝", "title": s["title"], "sub": "%s · %d:%02d" % (["Easy", "Medium", "Harder"][s["level"] - 1], *divmod(int(s["seconds"] / 0.7), 60)),
                                    "go": "Play", "href": router.href("bench", s["key"])} for s in songs]
 
     @handle("", "show")

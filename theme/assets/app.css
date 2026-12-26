@@ -1305,6 +1305,14 @@ section > .drs-btns, .drs-below .ui-btn { margin-top: 10px; }
 .nd-on > .drn-ui .drn-keys { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .nd-on > .drn-ui .drn-keys:focus-within { width: min(640px, 96vw); height: 64px; clip-path: none; overflow: visible; bottom: 100%; }
 .g-title-scene > .nd-canvas { touch-action: none; }
+.nd-on > .drn-ui:has(.drn-again:not([hidden])) { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 16px; }
+.g-title { max-height: 1300px; }
+@media (max-width: 560px) {
+  .g-title .g-solf { font-size: 12.5px; letter-spacing: 2.5px; margin-bottom: 8px; }
+  .g-title .g-title-btns { gap: 2px 8px; } .g-title .g-title-btns > *:has(.anvil-role-btn-primary) { flex: 0 0 100%; order: -1; }
+  .g-title .g-title-btns .anvil-role-btn-lg > .anvil-btn { padding: 11px 16px; font-size: 15.5px; min-height: 46px; }
+}
+.drr-play > .drr-cv { background: linear-gradient(var(--c-line-2), var(--c-line-2)) center / calc(100% - 20px) 1px no-repeat rgba(255, 255, 255, .03); }
 .drn-under { padding: 14px 16px 6px; display: grid; gap: 8px; justify-items: center; background: #0c1020; }
 .drn-under .g-foot { padding: 4px 0 10px; }
 .drn-map { display: flex; flex-direction: column; padding: 0; min-width: 0; }

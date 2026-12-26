@@ -49,7 +49,7 @@
     (await until(() => button(/^Sign out$/), 'the sign-out button')).click();
     await until(() => !button(/^Sign out$/), 'signed out'); await sleep(600);
     const kids = [
-      ['Mia', { log: log([11, 18, 0, 20, 15, 0, 12]), hard: { 'ode-to-joy': { r12: '11011', r5: '0101' } }, songs: { 'ode-to-joy': { learn: 3, practice: 2 } }, levels: { 'ivory-1': { stars: 3, best: 98, score: 1200, clears: 2 } } }],
+      ['Mia', { log: log([11, 18, 0, 20, 15, 0, 12]), hard: { 'ode-to-joy': { r6: '11011', r4: '0101' } }, songs: { 'ode-to-joy': { learn: 3, practice: 2 } }, levels: { 'ivory-1': { stars: 3, best: 98, score: 1200, clears: 2 } } }],
       ['Theo', { log: log([0, 0, 0, 0, 0, 0, 0, 0, 0, 14]), songs: { 'jingle-bells': { learn: 2 } } }],
       ['Anouk', { log: log([26, 0, 18, 30, 0, 22, 25]), songs: { 'ode-to-joy': { learn: 3, practice: 3, right: 3, left: 2 } }, hard: { 'ode-to-joy': { l3: '0111' } } }],
       ['Little Bear', { log: log([5, 6, 0, 5, 0, 7, 0]), songs: { 'jingle-bells': { learn: 3, practice: 1 } } }]];
@@ -61,7 +61,7 @@
     }
     const ev = [];
     [76, 76, 77, 79, 79, 77, 76, 74, 72, 72, 74, 76, 76, 74, 74].forEach((m, i) => { ev.push([i * 420, 1, m, 80 + (i % 4) * 8], [i * 420 + 360, 0, m, 0]); });
-    const d1 = await call('diary_send', token, 'Bar 12 is still hard', 'Ode to Joy, right hand', 'notes', ev, null);
+    const d1 = await call('diary_send', token, 'Bar 6 is still hard', 'Ode to Joy, right hand', 'notes', ev, null);
     if (!d1.ok) throw new Error('diary: ' + d1.error);
     const play = rc.recitals[0].play;
     for (const [nick, piece] of [['Mia', 's:ode-to-joy'], ['Anouk', 's:jingle-bells']]) {

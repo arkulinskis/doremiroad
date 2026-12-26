@@ -115,26 +115,25 @@ class Piece(PieceTemplate):
         self._ed = window.DR.PieceEditor(self.dom_nodes["editor"], opts)
 
     def _file(self, event):
-        def opened(text, *a):
-            self.dom_nodes["file"].value = ""
-            if not text:
-                return
-            r = json.loads(str(text))
-            self.file_error.visible = bool(r.get("error"))
-            self.file_error.text = r.get("error") or ""
-            if r.get("error"):
-                self.parts_box.visible = False
-                self.said_panel.items = []
-                return
-            names = [("%s (%d notes, %s to %s)" % (p["name"], p["count"], p["lo"], p["hi"]), i) for i, p in enumerate(r["parts"])]
-            self.right_drop.items = names
-            self.left_drop.items = [("No left hand", -1), ("Cut the right-hand part at middle C", "split")] + names
-            self.right_drop.selected_value, self.left_drop.selected_value = r["right"], r["left"]
-            self.parts_box.visible = True
-            if not (self.name_box.text or "").strip():
-                self.name_box.text = r["title"]
-            self._hands()
-        window.DR.Piece.openInput(self.dom_nodes["file"]).then(dr.report(opened))
+        text = window.DR.Piece.openInput(self.dom_nodes["file"])  # waits until the file is read
+        self.dom_nodes["file"].value = ""
+        if not text:
+            return
+        r = json.loads(str(text))
+        self.file_error.visible = bool(r.get("error"))
+        self.file_error.text = r.get("error") or ""
+        if r.get("error"):
+            self.parts_box.visible = False
+            self.said_panel.items = []
+            return
+        names = [("%s (%d notes, %s to %s)" % (p["name"], p["count"], p["lo"], p["hi"]), i) for i, p in enumerate(r["parts"])]
+        self.right_drop.items = names
+        self.left_drop.items = [("No left hand", -1), ("Cut the right-hand part at middle C", "split")] + names
+        self.right_drop.selected_value, self.left_drop.selected_value = r["right"], r["left"]
+        self.parts_box.visible = True
+        if not (self.name_box.text or "").strip():
+            self.name_box.text = r["title"]
+        self._hands()
 
     def _hands(self):
         text = str(window.DR.Piece.hands(self.right_drop.selected_value, self.left_drop.selected_value))

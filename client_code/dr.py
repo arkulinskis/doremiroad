@@ -112,9 +112,9 @@ def midi():
 
 def enable_midi(then=None):
     """Ask the browser for MIDI (only on a click). then() runs when the answer is in."""
-    p = window.DR.Input.enableMidi(False)
+    window.DR.Input.enableMidi(False)  # Anvil waits for a JavaScript promise by itself: no .then here
     if then is not None:
-        p.then(lambda *a: then())
+        then()
 
 
 def on_input(fn):
@@ -235,10 +235,8 @@ def ear_available():
 
 def ear_start(headphones, then):
     """Ask for the microphone (only on a click). then(ok, error) runs when the answer is in."""
-    def done(r, *a):
-        x = py(r) or {}
-        then(bool(x.get("ok")), x.get("error") or "")
-    window.DR.Ear.start(js({"headphones": bool(headphones)})).then(report(done))
+    x = py(window.DR.Ear.start(js({"headphones": bool(headphones)}))) or {}  # waits for the answer
+    then(bool(x.get("ok")), x.get("error") or "")
 
 
 def ear_stop():

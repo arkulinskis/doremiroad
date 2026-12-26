@@ -175,8 +175,8 @@
       }
       function resize(w, h) {
         // the keyboard's front edge sits near the bottom, the horizon just under the title; the width decides the distance
-        var asp = w / h, tanV = Math.tan(20 * Math.PI / 180), need = (nW + 2.1) / Math.min(1, small ? 1 : Math.max(0.62, 1.15 / asp + 0.1)), d = Math.max(small ? 10 : 18.5, need / (2 * tanV * asp)), hor = small ? -0.04 : -0.04, front = small ? -0.88 : -0.9;
-        var pitch = Math.atan(hor * tanV), low = Math.atan(-front * tanV) + pitch;
+        var asp = w / h, tanV = Math.tan(20 * Math.PI / 180), need = (nW + 2.1) / Math.min(1, small ? 1 : Math.max(0.62, 1.15 / asp + 0.1)), d = Math.max(small ? 10 : 18.5, need / (2 * tanV * asp)), hor = small ? 0.06 : 0.02, front = small ? -0.76 : -0.76;
+        var pitch = Math.atan(hor * tanV), low = Math.atan(-front * tanV) - pitch;
         cam.position.set(0, Math.tan(low) * d - 0.6, d + 2); cam.rotation.set(pitch, 0, 0); cam.far = 260; cam.updateProjectionMatrix();
       }
       return { press: press, next: function (m) { want = m; }, reset: function () { slabs.forEach(function (sl) { sl.to = 0; }); if (stage) stage.redraw(); }, api: { frame: frame, resize: resize },
